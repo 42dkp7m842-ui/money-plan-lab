@@ -50,14 +50,17 @@
 .analysis-whatif{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
 .analysis-whatif button{border:1px solid #d7e4e5;border-radius:8px;background:#fff;font-size:11px;padding:7px}
 @media(min-width:650px){.analysis-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hero{padding:20px 22px 42px}.hero-title{font-size:24px}.tabs{margin-top:-23px}.metric .name,.metric small{font-size:12px}.net{background:#14364a;color:white;padding:20px}.net strong{display:block;font-size:32px}.net small{color:#d3e4eb}.ledger{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.ledger strong{white-space:nowrap;font-variant-numeric:tabular-nums}.ledger:last-child{border:0}.ledger.total{font-weight:750;border-top:2px solid var(--navy)}.savings-meter{width:100%;height:14px;accent-color:#167a73}.metric .number{white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body><div class="app">
-<header class="hero"><div class="hero-kicker"><span class="dot"></span><span class="eyebrow">YOUR PERSONAL FINANCE</span></div><div class="hero-title">Money Plan Lab <span style="color:#77d6c3">.</span></div><div class="hero-sub">カード・固定費・貯金・借入を、ひとつの画面に。</div><div style="margin-top:17px"><span class="pill">🔒 端末内保存・定期バックアップ推奨</span></div></header>
-<nav class="tabs" aria-label="メインメニュー"><button class="tab active" data-tab="dashboard">ホーム</button><button class="tab" data-tab="analysis">分析</button><button class="tab" data-tab="cards">カード</button><button class="tab" data-tab="recurring">固定費</button><button class="tab" data-tab="zaim">Zaim取込</button><button class="tab" data-tab="ai">AI計画</button><button class="tab" data-tab="settings">設定</button></nav>
+<header class="hero"><div class="hero-title">Money Plan Lab</div></header>
+<nav class="tabs" aria-label="メインメニュー"><button class="tab active" data-tab="dashboard">ホーム</button><button class="tab" data-tab="balance">貸借対照表</button><button class="tab" data-tab="analysis">分析</button><button class="tab" data-tab="cards">カード</button><button class="tab" data-tab="recurring">固定費</button><button class="tab" data-tab="zaim">Zaim取込</button><button class="tab" data-tab="ai">AI計画</button><button class="tab" data-tab="settings">設定</button></nav>
 <main class="content">
 <section id="dashboard" class="view active">
-<div id="setupPrompt"></div><div class="two" id="metrics"></div>
+<div class="section-h"><h2>現在の資金状況</h2><button class="btn ghost" data-go="balance">BSの内訳 ›</button></div>
+<div class="two" id="metrics"></div>
+<div class="section"><div class="section-h"><h2>貯金計画の進捗</h2><button class="btn ghost" data-go="ai">計画を編集 ›</button></div><div id="savingProgress"></div><details><summary>貯金目標を追加</summary><form id="savingGoalForm"><div class="input-grid"><label class="field">目標名<input id="savingGoalName" maxlength="80" required placeholder="例：引越し資金"></label><label class="field">目標残高（円）<input type="number" min="1" step="1" id="savingGoalTarget" required></label><label class="field">期限（任意）<input type="date" id="savingGoalDate"></label></div><p class="hint">達成率は「設定」の現在の貯金残高に連動します。</p><button class="btn teal">目標を追加</button></form></details></div>
 <div class="twocol"><div>
 <div class="section"><div class="section-h"><h2>カード支払予定</h2><button class="btn ghost" data-go="cards">詳細を見る ›</button></div><div id="cardBars"></div><div class="tagline">登録済みの請求額です。新規利用が反映されるまでは増額にご注意ください。</div></div>
 <div class="section"><div class="section-h"><h2>毎月の固定費</h2><button class="btn ghost" data-go="recurring">編集する ›</button></div><div class="kpi-line" id="fixedSummary"></div><div class="tagline">固定費はカード請求と重複加算しません。更新日の確認用として管理します。</div></div>
@@ -66,6 +69,19 @@
 <div class="section"><div class="section-h"><h2>目標の進み具合</h2></div><div id="goalBox"></div></div><div class="section"><div class="section-h"><h2>ChatGPTからの計画</h2><button class="btn ghost" data-go="ai">計画を編集 ›</button></div><div id="aiPlanSummary"></div></div><div class="section"><div class="section-h"><h2>目標達成の分析</h2><button class="btn ghost" data-go="analysis">分析を見る ›</button></div><p class="note">Zaimの収支傾向、カテゴリ予算、カード引落リスク、目標までの必要ペースを確認できます。</p></div>
 </div></div>
 </section>
+<section id="balance" class="view">
+<div class="section-h"><h2>個人貸借対照表</h2><button class="btn alt" data-go="settings">残高を更新</button></div>
+<p class="note" id="bsBasis"></p><div class="section net"><span>純資産</span><strong id="bsNet"></strong><small>資産合計 − 負債合計</small></div>
+<div class="twocol"><div class="section"><h2>資産の部</h2><div id="bsAssets"></div></div><div class="section"><h2>負債の部</h2><div id="bsDebts"></div></div></div>
+<div class="section"><h2>集計条件・追加残高</h2><form id="bsForm">
+<div class="input-grid"><label class="field">現預金の集計元<select id="cashSource"><option value="cash">設定の手元資金</option><option value="accounts">口座残高メモの合計</option></select></label>
+<label class="field">貯金残高の扱い<select id="savingSource"><option value="included">現預金に含まれる</option><option value="separate">別口座として加算する</option></select></label>
+<label class="field">その他の資産（投資など・円）<input id="otherAssets" type="number" min="0" step="1"></label>
+<label class="field">奨学金の残元本（円）<input id="studentPrincipal" type="number" min="0" step="1" placeholder="未登録"></label>
+<label class="field">カード未払総額（円）<input id="cardOutstanding" type="number" min="0" step="1" placeholder="空欄で請求予定から推定"></label>
+<label class="field">その他の負債（円）<input id="otherDebts" type="number" min="0" step="1"></label></div>
+<p class="hint">奨学金は借入残高に含めていない元本を入力してください。カードは今日以降に引落予定の登録請求を合計します。延滞・未確定利用・支払済み分がある場合は、確認した未払総額で上書きできます。</p>
+<button class="btn teal">集計条件を保存</button></form></div></section>
 <section id="analysis" class="view">
 <div class="section"><div class="section-h"><h2>目標達成の現在地</h2><span class="badge ok">Zaimと資金計画から分析</span></div>
 <p class="note">実際の貯金残高・借入残高は「設定」の登録値を使用。Zaimから計算する「参考収支差額」は貯金実績ではありません。</p>
@@ -130,6 +146,7 @@
 <div class="section"><h2>口座残高メモ</h2><p class="note">Zaimで表示された各口座の残高を手動入力して管理できます。未入力の口座は試算に反映しません。</p><div id="accountList"></div><form id="accountForm"><div class="input-grid"><label class="field">口座名<input id="accountName" placeholder="例：メイン銀行"></label><label class="field">残高（円）<input id="accountBalance" type="number" step="1" placeholder="例：40000"></label></div><div class="form-actions"><button class="btn alt" type="submit">口座を追加</button><button class="btn ghost" type="button" id="applyAccounts">口座合計を手元資金へ反映</button></div></form></div>
 <div class="section"><h2>バックアップ・復元</h2><p class="note">iPhoneのSafariとホーム画面アプリでは保存領域が異なることがあります。こまめにバックアップしてください。</p><div class="file-actions"><button class="btn teal" id="exportBackup">JSONでバックアップ</button><label class="btn alt" style="cursor:pointer">バックアップを読み込む<input id="importBackup" type="file" accept=".json,application/json" hidden></label></div><p class="hint">バックアップは銀行・カード情報を含む場合があるため、第三者に共有しないでください。ブラウザのデータ削除で保存が消えることがあります。GitHub Pagesの同一ドメインでは別の自作アプリとブラウザ保存領域を共有する場合があります。個人情報の取扱いに注意してください。</p></div></section>
 </main><footer class="footer">Money Plan Lab · Private prototype v1.7 · ChatGPT計画取込に対応 · 銀行残高の自動取得は行いません</footer></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./position.js"></script>
 <script>
 'use strict';
 const KEY='money_plan_lab_v1';
@@ -178,8 +195,8 @@ function forecast(){
  }
  return out;
 }
-function nextDueCard(){const now=new Date();const today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');return [...state.cards].sort((a,b)=>a.due.localeCompare(b.due)).find(x=>x.due>=today)||null}
-function renderDashboard(){const card=nextDueCard(),s=state.settings,total=state.cards.reduce((a,b)=>a+Number(b.amount),0);$('#setupPrompt').innerHTML=!state.cards.length?'<div class="alert" style="margin:0 0 16px"><strong>最初に初期データを読み込んでください。</strong><br>［設定］→［バックアップを読み込む］から、個別の初期データJSONを選択します。<br><button class="btn teal" style="margin-top:9px" type="button" id="initSettingsButton">設定画面へ</button></div>':'';$('#initSettingsButton')?.addEventListener('click',()=>goto('settings'));const items=[{name:'次のカード引落',value:yen(card?.amount||0),note:card?`${card.due.replaceAll('-','/')} 実際の引落日`:'未登録'},{name:'手元資金（登録値）',value:yen(s.cash),note:'実際の口座残高に合わせて変更'},{name:'借入金残高',value:yen(s.debt),note:`毎月の返済設定 ${yen(s.debtPay)}`},{name:'毎月の貯金目標',value:yen(s.saving),note:`生活費予算 ${yen(s.livingBudget)}`}];$('#metrics').innerHTML=items.map(x=>`<article class="metric"><div class="name">${esc(x.name)}</div><div class="number">${x.value}</div><small>${esc(x.note)}</small></article>`).join('');
+function renderDashboard(){const s=state.settings,total=state.cards.reduce((a,b)=>a+Number(b.amount),0);
+renderPosition();
 const sorted=[...state.cards].sort((a,b)=>a.month.localeCompare(b.month));const max=Math.max(1,...sorted.map(x=>x.amount));$('#cardBars').innerHTML=sorted.map(x=>`<div class="barrow"><span>${esc(x.month.slice(5))}月</span><div class="track"><span style="width:${Math.max(1,x.amount/max*100)}%"></span></div><span class="amount">${yen(x.amount)}</span></div>`).join('')+`<div class="subtle" style="margin-top:7px">登録済み総額：<strong>${yen(total)}</strong></div>`;
 $('#fixedSummary').innerHTML=`<div><small>毎月引落分</small><strong>${yen(fixedMonth())}</strong></div><div><small>年払いを月換算した目安</small><strong>${yen(monthlyFixed())}</strong></div>`;
 const f=forecast();$('#forecastRows').innerHTML=f.map(x=>`<tr><td>${esc(monthLabel(x.month))}</td><td>${yen(x.amount)}</td><td class="${x.minCash<0?'negative':'positive'}">${yenSigned(x.minCash)}</td><td class="${x.cash<0?'negative':'positive'}"><strong>${yenSigned(x.cash)}</strong></td></tr>`).join('');
