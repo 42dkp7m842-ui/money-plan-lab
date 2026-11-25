@@ -51,6 +51,7 @@
 .analysis-whatif button{border:1px solid #d7e4e5;border-radius:8px;background:#fff;font-size:11px;padding:7px}
 @media(min-width:650px){.analysis-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .hero{padding:20px 22px 42px}.hero-title{font-size:24px}.tabs{margin-top:-23px}.metric .name,.metric small{font-size:12px}.net{background:#14364a;color:white;padding:20px}.net strong{display:block;font-size:32px}.net small{color:#d3e4eb}.ledger{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.ledger strong{white-space:nowrap;font-variant-numeric:tabular-nums}.ledger:last-child{border:0}.ledger.total{font-weight:750;border-top:2px solid var(--navy)}.savings-meter{width:100%;height:14px;accent-color:#167a73}.metric .number{white-space:normal;overflow-wrap:anywhere}
+.bs-figure{margin:16px 0}.bs-track{display:flex;height:25px;border-radius:6px;overflow:hidden;background:#eef2f5}.bs-caption{display:flex;flex-wrap:wrap;gap:5px 16px;margin:6px 0 16px;font-size:13px;font-variant-numeric:tabular-nums}.bs-key:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--tone)}.bs-part{background:var(--tone)}.bs-asset{--tone:#176570}.bs-liability{--tone:#b86c30}.bs-equity{--tone:#398556}.bs-deficit{--tone:#a43e59}.bs-figure h3{margin-bottom:5px}#bsForm .input-grid{margin-bottom:12px}
 </style>
 </head>
 <body><div class="app">
@@ -70,10 +71,15 @@
 </div></div>
 </section>
 <section id="balance" class="view">
-<div class="section-h"><h2>個人貸借対照表</h2><button class="btn alt" data-go="settings">残高を更新</button></div>
+<div class="section-h"><h2>個人貸借対照表</h2><a class="btn alt" href="#bsForm">残高を更新</a></div>
 <p class="note" id="bsBasis"></p><div class="section net"><span>純資産</span><strong id="bsNet"></strong><small>資産合計 − 負債合計</small></div>
+<figure class="section bs-figure"><figcaption><h2>資産・負債のバランス</h2></figcaption><div id="bsChart"></div></figure>
 <div class="twocol"><div class="section"><h2>資産の部</h2><div id="bsAssets"></div></div><div class="section"><h2>負債の部</h2><div id="bsDebts"></div></div></div>
-<div class="section"><h2>集計条件・追加残高</h2><form id="bsForm">
+<div class="section"><h2>残高を更新</h2><form id="bsForm">
+<div class="input-grid"><label class="field">設定の手元資金（円）<input id="bsCash" type="number" step="1" required></label>
+<label class="field">現在の貯金残高（円）<input id="bsSavings" type="number" min="0" step="1" required></label>
+<label class="field">借入残元本（円）<input id="bsLoan" type="number" min="0" step="1" required></label></div>
+<div class="input-grid" id="bsAccountInputs"></div>
 <div class="input-grid"><label class="field">現預金の集計元<select id="cashSource"><option value="cash">設定の手元資金</option><option value="accounts">口座残高メモの合計</option></select></label>
 <label class="field">貯金残高の扱い<select id="savingSource"><option value="included">現預金に含まれる</option><option value="separate">別口座として加算する</option></select></label>
 <label class="field">その他の資産（投資など・円）<input id="otherAssets" type="number" min="0" step="1"></label>
@@ -81,7 +87,7 @@
 <label class="field">カード未払総額（円）<input id="cardOutstanding" type="number" min="0" step="1" placeholder="空欄で請求予定から推定"></label>
 <label class="field">その他の負債（円）<input id="otherDebts" type="number" min="0" step="1"></label></div>
 <p class="hint">奨学金は借入残高に含めていない元本を入力してください。カードは今日以降に引落予定の登録請求を合計します。延滞・未確定利用・支払済み分がある場合は、確認した未払総額で上書きできます。</p>
-<button class="btn teal">集計条件を保存</button></form></div></section>
+<button class="btn teal">保存して図を更新</button></form></div></section>
 <section id="analysis" class="view">
 <div class="section"><div class="section-h"><h2>目標達成の現在地</h2><span class="badge ok">Zaimと資金計画から分析</span></div>
 <p class="note">実際の貯金残高・借入残高は「設定」の登録値を使用。Zaimから計算する「参考収支差額」は貯金実績ではありません。</p>
@@ -398,3 +404,4 @@ $('#importBackup').addEventListener('change',async e=>{const f=e.target.files?.[
 function renderAll(){renderDashboard();renderCards();renderRecurring();renderSettings();renderTransactions()};renderAll();
 if('serviceWorker' in navigator && location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script><script src="./ai-import.js"></script><script src="./analysis.js"></script></body></html>
+
