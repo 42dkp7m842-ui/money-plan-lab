@@ -17,6 +17,8 @@ jobs:
         run: |
           node --check ai-import.js
           node --check sw.js
+          node --check cfo-ui.js
+          node verify-cfo.cjs
           node <<'NODE'
           const fs=require('fs');
           const html=fs.readFileSync('index.html','utf8');

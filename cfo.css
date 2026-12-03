@@ -14,3 +14,88 @@ body{background:var(--bg);color:var(--ink)}.app{max-width:1200px}.hero{padding:2
  .app > .tabs > .tab{flex:0 0 auto;align-self:stretch;width:100%;height:48px;min-height:48px;max-height:48px;text-align:left;padding:10px 12px}
  .app > .content{padding-bottom:40px}
 }
+
+/* CFO 2.1 | institutional financial reporting. Presentation only. */
+:root{--bg:#f3f5f8;--paper:#fff;--ink:#172a40;--muted:#526579;--line:#dbe2ea;--navy:#142b43;--accent:#176b70;--red:#ad3444;--report-inset:#f6f8fa;--report-selected:#e9eff5;--report-line:#214c75;--report-fill:#e9f0f7;--report-reserve:#8a632c;--report-low:#526579}
+html[data-palette=dark]{--bg:#101822;--paper:#182534;--ink:#edf2f8;--muted:#b0c0d0;--line:#34475b;--navy:#142b43;--accent:#9bd6d2;--red:#ffb2bc;--report-inset:#121e2b;--report-selected:#2b4056;--report-line:#9abfe6;--report-fill:#22394f;--report-reserve:#e1bc7f;--report-low:#becbd9;--dark-inset:var(--report-inset);--dark-track:#34475b}
+.app{max-width:1380px}
+.app>.hero,html[data-palette=dark] .app>.hero{background:#142b43;color:#fff;border:0;border-bottom:1px solid #30475e;padding:18px 22px!important;gap:12px}
+.hero .hero-title{font-weight:700;letter-spacing:.065em;font-size:17px;margin:0;line-height:1.3}
+.hero .hero-subtitle{font-size:9px;letter-spacing:.19em;color:#c1d0de;margin-top:5px}
+.cfo-header-actions{flex-wrap:nowrap;gap:6px}
+.cfo-header-actions button{border-radius:5px;font-weight:600;font-size:11px;min-height:44px;padding:6px 10px}
+.app>.tabs{box-shadow:none;background:var(--paper)}
+.app>.tabs>.tab{border-radius:4px;font-weight:650;letter-spacing:.015em;color:var(--muted)}
+.app>.tabs>.tab.active,html[data-palette=dark] .app>.tabs>.tab.active{background:var(--report-selected);color:var(--ink);box-shadow:inset 0 -2px 0 var(--report-line)}
+.cfo-title{font-weight:680;letter-spacing:-.035em;font-size:clamp(25px,4vw,34px);margin-top:7px}
+.cfo-kicker{font-size:10px;letter-spacing:.14em;font-weight:700}
+.section,.cfo-metric,.metric,.more-link,.analysis-metric,.quick-action{border-radius:7px;box-shadow:none}
+.section{padding:20px 18px}
+.section h2{font-weight:680;font-size:16px;letter-spacing:-.015em;line-height:1.45}
+.cfo-hero,html[data-palette=dark] .cfo-hero{border-radius:7px;background:#142b43;color:#f4f7fb;padding:23px;border:1px solid #30475e}
+.cfo-hero .cfo-big{font-weight:680;letter-spacing:-.04em;margin:8px 0}
+.cfo-hero>small{letter-spacing:.025em;line-height:1.6;display:block}
+.cfo-hero p{font-size:12px;margin:6px 0 12px}
+.cfo-grid{gap:8px}
+.cfo-metric{padding:14px;border:1px solid var(--line)}
+.cfo-metric strong{font-weight:680;letter-spacing:-.025em;line-height:1.35}
+.cfo-metric small{line-height:1.55}
+.cfo-ledger,.ledger{font-size:13px;padding:12px 0}
+.cfo-ledger strong,.ledger strong{font-weight:650}
+.cfo-alert{border-radius:0;background:var(--report-inset);border-left:2px solid var(--report-reserve);line-height:1.6}
+.btn,.btn.alt,.btn.teal,.quick-action,.analysis-whatif button{border-radius:5px;font-weight:650;box-shadow:none}
+.btn:not(.alt):not(.teal):not(.ghost):not(.danger){background:#142b43;color:#fff;border-color:#142b43}
+.btn.alt,.quick-action{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.btn.teal,html[data-palette=dark] .btn.teal{background:#176368;color:#fff;border-color:#176368}
+html[data-palette=dark] .btn:not(.alt):not(.teal):not(.ghost):not(.danger){background:#304b68;border-color:#47617c}
+html[data-palette=dark] .btn.alt{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.field{color:var(--muted);font-size:12px;font-weight:650}
+.field input,.field select,textarea,.analysis-budget-row input{border-radius:5px;background:var(--report-inset);border-color:var(--line);color:var(--ink)}
+.info-item,.kpi-line>div,.analysis-metric,.analysis-budget-form,.ai-preview,.dropzone{background:var(--report-inset);border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+.badge,.analysis-tag,.ai-tags span{border-radius:4px}
+.track,.analysis-track,.analysis-gauge,.ai-progress{border-radius:3px;background:var(--line)}
+.track span,.analysis-track span,.analysis-gauge span,.ai-progress span{border-radius:3px;background:var(--report-line)}
+.analysis-track.over span{background:var(--report-reserve)}
+.projection,.analysis-table{font-variant-numeric:tabular-nums;font-size:12px}
+.projection th,.analysis-table th,html[data-palette=dark] :is(.projection,.analysis-table) th{background:var(--report-inset);color:var(--muted);font-size:11px;font-weight:650;border-color:var(--line);padding:11px 10px}
+.projection td,.analysis-table td{padding:12px 10px;border-color:var(--line)}
+html[data-palette=dark] :is(.projection,.analysis-table) td{background:var(--paper);color:var(--ink)}
+.back-link,.compact-details>summary{color:var(--accent)}
+.cfo-panel summary{color:var(--ink);cursor:pointer;font-size:13px;font-weight:650;min-height:44px;padding:12px 0}
+.cfo-chart{color:var(--muted);margin-top:10px}
+.cfo-chart path{stroke:var(--report-line)}
+.liq-panel h2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px;border-bottom:1px solid var(--line);padding-bottom:12px;margin:0 0 13px;font-size:17px}
+.liq-panel h2 span{font-size:11px;font-weight:550;color:var(--muted);letter-spacing:.025em}
+.liq-report{font-variant-numeric:tabular-nums;min-width:0}
+.liq-caption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.045em}
+.liq-kpis{display:grid;grid-template-columns:1fr 1fr;margin:13px 0 15px;border-block:1px solid var(--line)}
+.liq-kpis>div{padding:12px 9px 12px 0;min-width:0}
+.liq-kpis>div+div{border-left:1px solid var(--line);padding-left:14px}
+.liq-kpis small{display:block;font-size:11px;color:var(--muted);line-height:1.5}
+.liq-kpis strong{display:block;color:var(--ink);font-size:clamp(19px,4.5vw,30px);letter-spacing:-.035em;font-weight:680;line-height:1.35;margin:5px 0;overflow-wrap:anywhere}
+.liq-chart-wrap{margin:8px 0 0;background:var(--paper)}
+.liq-chart{width:100%;height:auto;max-height:330px;display:block;overflow:visible}
+.liq-chart text{fill:var(--muted);font-family:inherit;font-size:10px;font-weight:500;font-variant-numeric:tabular-nums}
+.liq-grid{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.liq-zero{stroke:var(--muted);opacity:.55}
+.liq-area{fill:var(--report-fill);opacity:.7}
+.liq-line{stroke:var(--report-line);fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.liq-reserve{stroke:var(--report-reserve);stroke-width:1.4;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.liq-last{fill:var(--report-line);stroke:var(--paper);stroke-width:1}
+.liq-low-guide{stroke:var(--report-low);stroke-width:1;stroke-dasharray:2 2}
+.liq-low{fill:var(--paper);stroke:var(--report-low);stroke-width:2}
+.liq-risk-dot{stroke:var(--red)!important;border-color:var(--red)!important}
+.liq-risk{color:var(--red)!important}
+.liq-legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:11px;color:var(--muted);margin:8px 0 12px}
+.liq-legend span{display:inline-flex;gap:6px;align-items:center}
+.liq-legend i{width:19px;height:0;border-top:2px solid var(--report-line);display:inline-block;flex:none}
+.liq-legend .liq-key-reserve{border-top:2px dashed var(--report-reserve)}
+.liq-legend .liq-key-low{border:2px solid var(--report-low);border-radius:50%;width:9px;height:9px}
+.liq-status{color:var(--report-reserve);font-size:12px;font-weight:650}
+.liq-details{border-top:1px solid var(--line);margin-top:8px}
+.liq-table{min-width:295px}
+.liq-details .scroll-x{max-height:340px;overflow:auto}
+.liq-table thead th{position:sticky;top:0;z-index:1}
+.liq-table .liq-min-row td,html[data-palette=dark] .liq-table .liq-min-row td{background:var(--report-selected);font-weight:650}
+@media(min-width:900px){.app{grid-template-columns:190px minmax(0,1fr)}.app>.tabs>.tab.active,html[data-palette=dark] .app>.tabs>.tab.active{box-shadow:inset 3px 0 0 var(--report-line)}#cfoHome>.liq-panel{grid-column:1/-1}#cfoHome>.cfo-hero{align-self:stretch}.liq-chart{max-height:340px}}
+@media(max-width:480px){.app>.hero,html[data-palette=dark] .app>.hero{padding:14px 12px!important}.hero .hero-title{font-size:14px;letter-spacing:.035em}.hero .hero-subtitle{font-size:8px;letter-spacing:.1em}.section{padding:16px 12px}.cfo-metric{padding:11px}.liq-kpis>div+div{padding-left:9px}.liq-caption{font-size:9px}.liq-legend{gap:6px 10px}.cfo-hero{padding:18px}}
