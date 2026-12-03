@@ -103,13 +103,20 @@ details.section.compact-details>summary{padding:0}
 @media(max-width:370px){.quick-action{font-size:11px;padding:12px 3px}.metric .number{font-size:18px}}
 
 </style>
-</head>
+<style>
+:root[data-palette=dark]{color-scheme:dark;--bg:#131c24;--ink:#e2eaf2;--text:#e2eaf2;--muted:#bac8d5;--line:#425361;--navy:#20374b;--card:#20303e;--surface:#20303e;--soft:#273b48}
+[data-palette=dark] body,[data-palette=dark] main{background:#131c24;color:#e2eaf2}
+[data-palette=dark] :is(.section,.card,.metric,.tabs,.btn,.quick-action,.list-row,.tab,.info-item,.bottom-nav,.mobile-top,.option,.filter-chip,.topic-card,.subject-card,.compare-item,.detail-section,.modal,.topbar,.tile,.info-grid,input,select,textarea,th,td){background:#20303e;color:#e2eaf2;border-color:#455765}
+[data-palette=dark] :is(.tab.active,.btn-primary,.selected){background:#305b59;color:white}
+[data-palette=dark] :is(a,.subtle,.hint,.name,.note,.muted,small){color:#b7dacf}
+[data-palette]{overflow-wrap:anywhere}[data-palette] button[data-palette]{min-height:44px;margin:8px 0}
+</style></head>
 <body><div class="app">
 <header class="hero"><div class="hero-title">Money Plan Lab</div><div class="hero-subtitle">毎日のお金を、シンプルに。</div></header>
 <nav class="tabs" aria-label="メインメニュー"><button type="button" class="tab active" data-tab="dashboard" aria-current="page">ホーム</button><button type="button" class="tab" data-tab="cards">カード</button><button type="button" class="tab" data-tab="ai">計画</button><button type="button" class="tab" data-tab="more">その他</button></nav>
 <main class="content">
 <section id="dashboard" class="view active">
-<div class="home-intro"><h1>お金の状況</h1><p>現在の残高・次の支払い・貯金の進み具合を確認</p></div>
+<button type="button" class="btn" data-palette>配色切替</button><div class="home-intro"><h1>お金の状況</h1><p>現在の残高・次の支払い・貯金の進み具合を確認</p></div>
 <div class="two" id="metrics"></div><div class="section"><a class="btn ghost" href="./purchase-check.html">購入判断シミュレーター・48時間保留 →</a></div>
 <div class="quick-actions" aria-label="よく使う操作">
   <button type="button" class="quick-action" data-go="balance">残高を更新</button>
@@ -239,7 +246,7 @@ details.section.compact-details>summary{padding:0}
 <p class="dashboard-note" style="margin-top:18px">データは引き続きこの端末に保存されます。大切な変更の前には「設定・バックアップ」でJSONを保存してください。</p>
 </section>
 </main><footer class="footer">Money Plan Lab · Private prototype v1.7 · ChatGPT計画取込に対応 · 銀行残高の自動取得は行いません</footer></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="./position.js"></script>
+<script src="./forecast.js"></script><script src="./position.js"></script>
 <script>
 'use strict';
 const KEY='money_plan_lab_v1';
@@ -268,38 +275,11 @@ function monthlyFixed(){return state.fixed.reduce((a,x)=>a+Number(x.amount||0)/(
 function fixedMonth(){return state.fixed.filter(x=>x.cycle==='month').reduce((a,x)=>a+Number(x.amount||0),0)}
 function monthEnd(y,m){return new Date(y,m,0).getDate()}
 function ymd(y,m,d){return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
-function forecast(){
- const s=state.settings;let cash=Number(s.cash)||0,debt=Number(s.debt)||0,start=s.startMonth||'2026-11';let year=Number(start.slice(0,4)),month=Number(start.slice(5));
- const maxDue=[...state.cards].map(x=>x.due?.slice(0,7)).filter(Boolean).sort().pop()||start;
- const maxPlan=(state.monthlyPlans||[]).map(x=>x.month).filter(Boolean).sort().pop()||start;
- const lastMonth=[maxDue,maxPlan].sort().pop();
- const months=Math.max(6,Math.min(24,(Number(lastMonth.slice(0,4))-year)*12+Number(lastMonth.slice(5))-month+1));
- const out=[];for(let i=0;i<months;i++){
-  const m=ymd(year,month,1).slice(0,7), opening=cash, last=monthEnd(year,month), events=[], planned=(state.monthlyPlans||[]).find(p=>p.month===m)||{};
-  const add=(day,label,delta,kind='other')=>events.push({date:ymd(year,month,Math.min(Math.max(1,Number(day)||1),last)),label,delta,kind});
-  add(s.salaryDay||25,'給与入金',planned.income===undefined?(Number(s.salary)||0):Number(planned.income),'salary');
-  if(Number(planned.extraIncome)>0)add(s.salaryDay||25,'臨時収入（AI計画）',Number(planned.extraIncome),'other');
-  const dues=state.cards.filter(c=>c.due?.slice(0,7)===m);
-  for(const c of dues){const dueDay=Number(c.due.slice(8));add(dueDay,'カード請求 '+monthLabel(c.month),-Number(c.amount||0),'card')}
-  if(Number(s.scholarship)>0)add(s.scholarshipDay||27,'奨学金（引落日未確認）',-Number(s.scholarship),'scholarship');
-  const repayment=Math.min(Math.max(0,debt),Math.max(0,planned.debtPayment===undefined?(Number(s.debtPay)||0):Number(planned.debtPayment)));
-  if(repayment>0){add(s.debtDay||27,'借入金返済',-repayment,'debt');debt-=repayment}
-  const nonCard=planned.cashLiving===undefined?Number(s.cashLiving):Number(planned.cashLiving);
-  if(nonCard>0)add(last,'カード以外の予定支出（月末仮置き）',-nonCard,'cashLiving');
-  if(Number(planned.extraExpense)>0)add(last,'臨時支出（AI計画・月末仮置き）',-Number(planned.extraExpense),'other');
-  events.sort((a,b)=>a.date.localeCompare(b.date)||(b.delta-a.delta));
-  let minCash=cash,minDate='';
-  for(const event of events){cash+=event.delta;event.balance=cash;if(cash<minCash){minCash=cash;minDate=event.date}}
-  out.push({month:m,opening,amount:dues.reduce((a,c)=>a+Number(c.amount||0),0),cash,minCash,minDate,dues,events,loan:debt,plan:planned});
-  month++;if(month>12){year++;month=1}
- }
- return out;
-}
 function renderDashboard(){const s=state.settings,total=state.cards.reduce((a,b)=>a+Number(b.amount),0);
 renderPosition();
 const sorted=[...state.cards].sort((a,b)=>a.month.localeCompare(b.month));const max=Math.max(1,...sorted.map(x=>x.amount));$('#cardBars').innerHTML=sorted.map(x=>`<div class="barrow"><span>${esc(x.month.slice(5))}月</span><div class="track"><span style="width:${Math.max(1,x.amount/max*100)}%"></span></div><span class="amount">${yen(x.amount)}</span></div>`).join('')+`<div class="subtle" style="margin-top:7px">登録済み総額：<strong>${yen(total)}</strong></div>`;
 $('#fixedSummary').innerHTML=`<div><small>毎月引落分</small><strong>${yen(fixedMonth())}</strong></div><div><small>年払いを月換算した目安</small><strong>${yen(monthlyFixed())}</strong></div>`;
-const f=forecast();$('#forecastRows').innerHTML=f.map(x=>`<tr><td>${esc(monthLabel(x.month))}</td><td>${yen(x.amount)}</td><td class="${x.minCash<0?'negative':'positive'}">${yenSigned(x.minCash)}</td><td class="${x.cash<0?'negative':'positive'}"><strong>${yenSigned(x.cash)}</strong></td></tr>`).join('');
+const f=forecast(state);$('#forecastRows').innerHTML=f.map(x=>`<tr><td>${esc(monthLabel(x.month))}</td><td>${yen(x.amount)}</td><td class="${x.minCash<0?'negative':'positive'}">${yenSigned(x.minCash)}</td><td class="${x.cash<0?'negative':'positive'}"><strong>${yenSigned(x.cash)}</strong></td></tr>`).join('');
  const first=f[0],firstRisk=f.find(x=>x.minCash<0);
  $('#forecastAlert').innerHTML=first?`<div class="alert ${firstRisk?'bad':'ok'}">${firstRisk?'⚠️ '+esc(firstRisk.minDate||firstRisk.month)+' に最低残高 '+yenSigned(firstRisk.minCash)+' の資金不足リスクがあります。':'✅ 登録済みの予定から計算した範囲ではマイナス残高はありません。'}<br>初月は登録手元資金から開始。未登録のカード利用・予定外支出は含みません。</div>`:'';
  const upcoming=f.flatMap(x=>x.events).slice(0,12);
@@ -497,5 +477,11 @@ $('#exportBackup').addEventListener('click',()=>{const date=new Date().toISOStri
 $('#importBackup').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data?.settings||!Array.isArray(data?.cards)||!Array.isArray(data?.fixed)||!Array.isArray(data?.transactions)||!Array.isArray(data?.accounts))throw new Error('Money Plan Labのバックアップ形式ではありません');if(!confirm('現在の保存内容をバックアップのデータで上書きしますか？'))return;state={v:3,settings:data.settings,cards:data.cards,fixed:data.fixed,transactions:data.transactions,accounts:data.accounts,goals:Array.isArray(data.goals)?data.goals:[],monthlyPlans:Array.isArray(data.monthlyPlans)?data.monthlyPlans:[],analysis:data.analysis&&typeof data.analysis==='object'&&!Array.isArray(data.analysis)?data.analysis:{categoryBudgets:{}}};lastDeletedTx=null;save();renderAll();notice('バックアップを復元しました')}catch(err){notice('復元に失敗しました：'+err.message)}finally{e.target.value=''}});
 function renderAll(){renderDashboard();renderCards();renderRecurring();renderSettings();renderTransactions()};renderAll();
 if('serviceWorker' in navigator && location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script><script src="./ai-import.js"></script><script src="./analysis.js"></script></body></html>
+</script><script src="./ai-import.js"></script><script src="./analysis.js"></script><script>
+(()=>{const key='life-os-display-theme',el=document.documentElement;
+function paint(value){el.dataset.palette=value;document.querySelectorAll('button[data-palette]').forEach(b=>b.textContent=value==='dark'?'ライトに切替':'ダークに切替')}
+paint(localStorage.getItem(key)||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+document.addEventListener('click',e=>{if(!e.target.closest('button[data-palette]'))return;const value=el.dataset.palette==='dark'?'light':'dark';localStorage.setItem(key,value);paint(value)});
+})();
+</script></body></html>
 

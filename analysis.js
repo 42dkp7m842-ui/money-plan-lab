@@ -197,7 +197,7 @@ function bigExpenses(rows){
 }
 function adviceCard(title,body,severity='warn'){return '<div class="analysis-advice '+severity+'"><strong>'+esc(title)+'</strong><p>'+esc(body)+'</p></div>'}
 function renderAdvice(rows){
- const adv=[],last=rows.at(-1),f=forecast(),bad=f.find(x=>x.minCash<0);
+ const adv=[],last=rows.at(-1),f=forecast(state),bad=f.find(x=>x.minCash<0);
  if(bad)adv.push(adviceCard('引落日までの資金不足に注意',bad.minDate+' 時点の予想最低残高 '+yenSigned(bad.minCash)+'。実際のカード請求額と口座残高を確認してください。未登録利用は未反映です。','bad'));
  else if(f.length&&state.cards.length)adv.push(adviceCard('登録済みの引落ではマイナスを予測していません','カードの未確定利用・臨時支出は入っていないため、予備費を確保してください。','good'));
  if(last){
