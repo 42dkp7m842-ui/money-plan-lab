@@ -21,6 +21,8 @@ const CFO=(()=>{
   if(!known(p.cashRemaining))reasons.push('基準月の未払い現金支出が未設定');
   if(!known(p.savingRemaining))reasons.push('基準月の未確保貯金が未設定');
   if(!p.assumptionsConfirmed)reasons.push('入出金前提が未確認');
+  if(validDate(base)&&base===monthDay(base.slice(0,7),31)&&(num(p.cashRemaining)>0||num(p.savingRemaining)>0))reasons.push('月末基準日の当月未払い・未確保額は0円にするか翌月の予定へ登録');
+  if(validDate(base)&&base.slice(0,7)!==today.slice(0,7))reasons.push('月が変わりました。残高と当月残額を再確認');
   if(!validDate(base)||base>today)return {rows:[],daily:[],reasons,available:null,cardAvailable:null,b};
   let cash=b.cash,protectedCash=b.secured,debt=b.debt;
   const rows=[],daily=[],reserve=Math.max(0,num(p.reserve));
@@ -29,7 +31,7 @@ const CFO=(()=>{
    const m=monthAt(start,i),last=monthDay(m,31),plan=plans.find(v=>v.month===m)||{},events=[],opening=cash,openingFree=cash-protectedCash;
    const add=(date,label,delta,kind,reservation=0,estimated=false)=>{if(date>base&&validDate(date)&&(delta||reservation))events.push({date,label,delta,kind,reservation,estimated})};
    const monthly=(key,fallback)=>Math.max(0,num(plan[key]??fallback));
-   add(monthDay(m,x.salaryDay||25),'給与入金',monthly('income',x.salary),'salary',0,true);
+   add(monthDay(m,x.salaryDay||25),'給与入金',Math.max(0,monthly('income',x.salary)-Math.max(0,num(options.incomeReduction))),'salary',0,true);
    add(monthDay(m,x.salaryDay||25),'臨時収入',monthly('extraIncome',0),'other',0,true);
    const dues=cards.filter(c=>validDate(c.due)&&c.due.slice(0,7)===m);
    for(const c of dues)add(c.due,'登録カード請求 '+String(c.month||''),-Math.max(0,num(c.amount)),'card',0,c.status==='estimated');
@@ -40,6 +42,7 @@ const CFO=(()=>{
    add(i===0?shift(base,1):monthDay(m,1),'カード外生活費（先に確保）',-(i===0?Math.max(0,num(p.cashRemaining)):monthly('cashLiving',x.cashLiving)),'cashLiving',0,true);
    add(last,'臨時支出',-monthly('extraExpense',0),'other',0,true);
    add(i===0?shift(base,1):monthDay(m,x.salaryDay||25),'貯金確保（現預金内の配分）',0,'saving',i===0?Math.max(0,num(p.savingRemaining)):monthly('savingTarget',x.saving),true);
+   if(i>0&&num(options.extraMonthly)>0)add(monthDay(m,1),'追加月額支出（シナリオ）',-num(options.extraMonthly),'scenario',0,true);
    for(const z of future)if(validDate(z.date)&&z.date.slice(0,7)===m&&known(z.amount))add(z.date,String(z.name||'予定支出'),-num(z.amount),'future');
    if(options.purchase&&options.purchase.date?.slice(0,7)===m)add(options.purchase.date,'追加購入（試算）',-Math.max(0,num(options.purchase.amount)),'purchase');
    events.sort((a,b)=>a.date.localeCompare(b.date)||((a.delta-a.reservation)-(b.delta-b.reservation)));
