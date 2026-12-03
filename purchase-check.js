@@ -29,6 +29,9 @@ const monthLabel=value=>value||'';
  if(date>=day(start)&&date<=day(end))week.push(date+'　'+yen(balance)+(events.length?'　'+events.map(e=>e.label).join('・'):''));
  }
  put('daily',daily.join('\n'));put('week-review','月初計画残高 '+yen(plan.opening)+' ／ 月末予測 '+yen(plan.cash)+'\n今週の資金繰り（選択月内）\n'+(week.join('\n')||'対象日なし'));
+ const weekTx=(s.transactions||[]).filter(t=>t.date>=day(start)&&t.date<=today);
+ const actual=weekTx.filter(t=>t.type==='expense'&&t.countable!==false&&!t.moveKind&&!cashMovement(t));
+ $('week-review').append('\n今週の取込実績　'+(weekTx.length?'対象支出 '+yen(actual.reduce((n,t)=>n+(Number(t.amount)||0),0))+'（'+actual.length+'件・振替等を除外）':'明細未取得'));
  const outstanding=s.settings.balanceSheet?.cardOutstanding;
  const raw=$('limit').value,remaining=raw!==''&&outstanding!=null&&outstanding!==''?Math.max(0,+raw-Number(outstanding)):null;
  put('available',remaining===null?'カード枠の余りは未取得。利用枠と未払残高を登録してください。':'登録利用枠の余り '+yen(remaining)+(plan.month>=month?' ／ この月の予測最低残高も考慮した上限 '+yen(Math.max(0,Math.min(remaining,min))):''));
