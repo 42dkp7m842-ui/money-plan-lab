@@ -59,7 +59,7 @@
  }
  function purchase(){
   const m=model(),date=q('cfoPurchaseDate').value,amount=q('cfoPurchaseAmount').value,method=q('cfoPurchaseMethod').value;
-  if(!CFO.known(amount)||!CFO.validDate(date)||date<=p().asOf||date<now()||m.available===null){q('cfoPurchaseResult').textContent='金額・引落日・確認済みの予測前提が必要です。';return}
+  if(!CFO.known(amount)||!CFO.validDate(date)||date<p().asOf||date<now()||m.available===null){q('cfoPurchaseResult').textContent='金額・引落日・確認済みの予測前提が必要です。';return}
   const calc=model({purchase:{date,amount:+amount}}),nextDate=CFO.shift(date,30),later=model({purchase:{date:nextDate,amount:+amount}}),minAfter=(result,d)=>{const rows=result.daily.filter(x=>x.date>=d&&x.date<=CFO.shift(d,60));return rows.length?Math.min(...rows.map(x=>x.low))-result.reserve:null};
   const current=minAfter(calc,date),delayed=minAfter(later,nextDate),cap=method==='card'?m.cardAvailable:m.available;
   q('cfoPurchaseResult').textContent='今の購入：'+(cap==null||current==null?'判定不可':+amount>cap||current<0?'設定した余力を超過':'設定した余力の範囲内（試算）')+'\n引落後60日間の最低余力：'+fmt(current)+'\n30日延期した場合：'+fmt(delayed)+'\n延期時のカード利用予算は改めて確認してください。購入金額は新規支出として加算し、既存請求に含むものは登録しないでください。';
@@ -70,12 +70,28 @@
   q('cfoScenarioResult').textContent=!m.rows.length?'残高基準日を設定してください。':'12か月後の自由残高　標準 '+fmt(m.rows[11]?.free)+' ／ 変更案 '+fmt(s.rows[11]?.free)+'\n変更案の予測最低自由残高（12か月） '+fmt(Math.min(...s.rows.slice(0,12).map(r=>r.minFree)))+'\n試算のみ。現在の設定は変更しません。';
  }
  q('cfoPolicyForm').onsubmit=e=>{e.preventDefault();const ids=['cfoReserve','cfoFutureCard','cfoCashRemaining','cfoSavingRemaining'],asOf=q('cfoAsOf').value,cardDay=Number(q('cfoCardDay').value);if(!ids.every(id=>CFO.known(q(id).value))||!CFO.validDate(asOf)||asOf>now()||cardDay<1||cardDay>31||!Number.isInteger(cardDay)||!q('cfoConfirm').checked)return notice('基準日・金額・前提確認を入力してください');state.settings.cfo={...p(),asOf,reserve:+q('cfoReserve').value,futureCard:+q('cfoFutureCard').value,cardDay,cashRemaining:+q('cfoCashRemaining').value,savingRemaining:+q('cfoSavingRemaining').value,balanceSignature:CFO.signature(state),assumptionsConfirmed:true};save();renderAll();notice('財務方針と残高基準を保存しました')};
+ 
+ function renderHold(){
+  let h;try{h=JSON.parse(localStorage.getItem('money-plan-lab-hold-v1')||'null')}catch{}
+  q('cfoHoldStatus').textContent=h&&Number.isFinite(h.until)?h.item+' / '+yen(h.price)+' ／ '+(Date.now()>=h.until?'48時間経過：再検討できます':'再検討 '+new Date(h.until).toLocaleString('ja-JP')):'保留中の購入候補はありません。';
+ }
+ q('cfoHoldForm').onsubmit=e=>{e.preventDefault();const item=q('cfoHoldName').value.trim(),amount=q('cfoHoldAmount').value;if(!item||!CFO.known(amount))return notice('候補名と購入額を確認してください');if(localStorage.getItem('money-plan-lab-hold-v1')&&!confirm('現在の候補を置き換えますか？'))return;try{localStorage.setItem('money-plan-lab-hold-v1',JSON.stringify({item,price:+amount,until:Date.now()+48*3600000}));e.target.reset();renderHold();notice('購入候補を保留しました')}catch{notice('保存できませんでした')}};
+ q('cfoHoldClear').onclick=()=>{if(confirm('保留候補を解除しますか？')){localStorage.removeItem('money-plan-lab-hold-v1');renderHold()}};
+ let editInst=null;
+ function renderInstallments(){
+  const items=Array.isArray(p().installments)?p().installments:[];
+  q('cfoInstallments').innerHTML=row('登録した分割残元本',yen(items.reduce((n,r)=>n+CFO.num(r.principal),0)))+items.map((r,i)=>'<div class="list-row"><strong>'+esc(r.name)+'</strong><p class="hint">残元本 '+yen(r.principal)+' ／ 残り手数料 '+(r.fee==null?'未確認':yen(r.fee))+' ／ 月額 '+yen(r.monthly)+' ／ 次回 '+esc(r.next)+'</p>'+ (r.fee==null?'':'<p class="hint">残支払総額 '+yen(r.principal+r.fee)+' ／ 単純完済目安 '+Math.ceil((r.principal+r.fee)/r.monthly)+'回</p>')+'<button type="button" class="btn alt" data-inst-edit="'+i+'">編集</button><button type="button" class="btn danger" data-inst-delete="'+i+'">削除</button></div>').join('');
+  document.querySelectorAll('[data-inst-edit]').forEach(b=>b.onclick=()=>{const r=items[+b.dataset.instEdit];editInst=r.id;for(const [id,k] of [['cfoInstName','name'],['cfoInstPrincipal','principal'],['cfoInstFee','fee'],['cfoInstMonthly','monthly'],['cfoInstNext','next']])q(id).value=value(r[k]);q('cfoInstName').focus()});
+  document.querySelectorAll('[data-inst-delete]').forEach(b=>b.onclick=()=>{if(!confirm('分割払いの参考記録を削除しますか？ カード請求は変更しません。'))return;state.settings.cfo={...p(),installments:items.filter((_,i)=>i!==+b.dataset.instDelete)};editInst=null;save();renderAll()});
+ }
+ q('cfoInstallmentForm').onsubmit=e=>{e.preventDefault();const name=q('cfoInstName').value.trim(),principal=q('cfoInstPrincipal').value,fee=q('cfoInstFee').value,monthly=q('cfoInstMonthly').value,next=q('cfoInstNext').value;if(!name||!CFO.known(principal)||fee!==''&&!CFO.known(fee)||!CFO.known(monthly)||+monthly<1||!CFO.validDate(next))return notice('分割払いの条件を確認してください');const items=Array.isArray(p().installments)?p().installments:[],r={id:editInst||'inst-'+Date.now(),name,principal:+principal,fee:fee===''?null:+fee,monthly:+monthly,next};state.settings.cfo={...p(),installments:[...items.filter(x=>x.id!==r.id),r]};editInst=null;save();e.target.reset();renderAll();notice('分割払いの参考記録を保存しました')};
+
  q('cfoGoalNew').onsubmit=e=>{e.preventDefault();const title=q('cfoGoalName').value.trim(),target=q('cfoGoalTarget').value,type=q('cfoGoalType').value,deadline=q('cfoGoalDeadline').value;if(!title||!CFO.known(target)||+target<=0||deadline&&!CFO.validDate(deadline))return notice('目標名・金額・期限を確認してください');state.goals.push({id:'goal-'+Date.now(),title,type,targetAmount:+target,deadline});save();e.target.reset();renderAll();notice('目標を登録しました')};
  q('cfoPurchaseCalc').onclick=purchase;q('cfoScenarioCalc').onclick=scenario;
- q('cfoPurchaseDate').value=CFO.shift(now(),1);
+ q('cfoPurchaseDate').value=now();
  document.addEventListener('click',e=>{const b=e.target.closest('[data-cfo-go]');if(b)goto(b.dataset.cfoGo)});
  q('analysisMonth').addEventListener('change',actual);
- const oldRender=renderAll;function refresh(){home();control();policy();strategy();actual();review();if(!q('cardMonth').value)q('cardMonth').value=dateMonth();if(!q('cardDue').value)q('cardDue').value=CFO.shift(now(),1)}
+ const oldRender=renderAll;function refresh(){home();control();policy();strategy();actual();review();renderHold();renderInstallments();if(!q('cardMonth').value)q('cardMonth').value=dateMonth();if(!q('cardDue').value)q('cardDue').value=CFO.shift(now(),1)}
  renderAll=function(){oldRender();refresh()};refresh();
  window.addEventListener('pageshow',()=>{try{const updated=JSON.parse(localStorage.getItem(KEY)||'null');if(updated?.settings&&Array.isArray(updated.cards)&&Array.isArray(updated.fixed))state=updated;renderAll()}catch{}});
 })();
