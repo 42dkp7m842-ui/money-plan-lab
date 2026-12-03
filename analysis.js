@@ -61,7 +61,7 @@ function monthsRemaining(deadline){
 }
 function savingsCurrent(g){
  if(g.currentAmount!==undefined&&g.currentAmount!==null)return safeNum(g.currentAmount);
- return safeNum(state.settings.savingsBalance);
+ return safeNum(0);
 }
 function percent(x,limit=100){return Math.max(0,Math.min(limit,Number.isFinite(x)?x:0))}
 function renderGoalPosition(rows){
