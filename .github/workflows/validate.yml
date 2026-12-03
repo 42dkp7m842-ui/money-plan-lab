@@ -19,6 +19,10 @@ jobs:
           node --check sw.js
           node --check cfo-ui.js
           node verify-cfo.cjs
+          node --check financial-viz.js
+          node --check position.js
+          node --check analysis.js
+          node verify-viz.cjs
           node <<'NODE'
           const fs=require('fs');
           const html=fs.readFileSync('index.html','utf8');

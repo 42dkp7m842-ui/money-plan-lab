@@ -20,21 +20,7 @@ function balancePosition(data, today) {
   return {bs, overdraft, cash, savings, card, useAccounts, estimate, assets, liabilities, net:assets-liabilities, nextDate, nextAmount};
 }
 
-function renderBalanceChart(p) {
-  const scale = Math.max(p.assets, p.liabilities);
-  const asset = ['資産',p.assets,'asset'], debt = ['負債',p.liabilities,'liability'];
-  const equity = ['純資産',p.net,'equity'], deficit = ['債務超過額',-p.net,'deficit'];
-  const bar = (title, parts) => {
-    const segments = parts.map(([,value,color]) =>
-      '<span class="bs-part bs-'+color+'" style="width:'+(100*value/scale)+'%"></span>').join('');
-    const legend = parts.map(([label,value,color]) =>
-      '<span class="bs-key bs-'+color+'">'+label+' <strong>'+yen(value)+'</strong></span>').join('');
-    return '<h3>'+title+'</h3><div class="bs-track" aria-hidden="true">'+segments+'</div><div class="bs-caption">'+legend+'</div>';
-  };
-  if (!scale) return '<p class="note">資産・負債ともに0円です。下の「残高を更新」で金額を登録すると図に反映されます。</p>';
-  return p.net >= 0 ? bar('保有している資産',[asset])+bar('負債と純資産',[debt,equity])
-    : bar('資産と負債の差額',[asset,deficit])+bar('負債の総額',[debt]);
-}
+function renderBalanceChart(p) { return FinancialViz.balance(p); }
 
 function renderPosition() {
   const now = new Date();

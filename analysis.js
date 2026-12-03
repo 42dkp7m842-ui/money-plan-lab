@@ -93,22 +93,7 @@ function renderGoalPosition(rows){
 }
 function monthChart(rows){
  if(!rows.length)return '<p class="empty">Zaimデータを取り込むと収入・支出グラフを表示します。</p>';
- const show=rows.slice(-MONTHS),W=690,H=260,left=50,right=16,top=20,bottom=45,ww=W-left-right,hh=H-top-bottom;
- const max=Math.max(10000,...show.flatMap(x=>[x.income,x.expense]))*1.1;
- const bottomY=top+hh;const bw=Math.min(27,ww/show.length*.28);
- let svg='<svg class="analysis-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="月別Zaim収入と生活支出の棒グラフ"><title>月別収入・生活支出（円）</title>';
- for(let i=0;i<=4;i++){const v=max*i/4,y=bottomY-(v/max)*hh;svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(W-right)+'" y2="'+y+'" stroke="#e5edf1"/><text x="'+(left-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#748595">'+esc(fmtShort(v))+'</text>'}
- const gain=show.length===1?ww/2:ww/show.length;
- show.forEach((r,i)=>{
-  const x=left+(i+.5)*ww/show.length,incH=Math.max(0,r.income/max*hh),expH=Math.max(0,r.expense/max*hh);
-  svg+='<rect x="'+(x-bw-2)+'" y="'+(bottomY-incH)+'" width="'+bw+'" height="'+incH+'" rx="3" fill="#1b8f87"><title>'+esc(r.month)+' 収入 '+yenA(r.income)+'</title></rect>';
-  svg+='<rect x="'+(x+2)+'" y="'+(bottomY-expH)+'" width="'+bw+'" height="'+expH+'" rx="3" fill="#c88a42"><title>'+esc(r.month)+' 生活支出 '+yenA(r.expense)+'</title></rect>';
-  svg+='<text x="'+x+'" y="'+(bottomY+18)+'" text-anchor="middle" font-size="11" fill="#617184">'+esc(r.month.slice(2).replace('-','/'))+'</text>';
-  if(r.partial)svg+='<text x="'+x+'" y="'+(bottomY+31)+'" text-anchor="middle" font-size="9" fill="#b17222">途中から</text>';
- });
- svg+='</svg>';
- const table='<div style="overflow-x:auto"><table class="analysis-table"><thead><tr><th>月</th><th>収入</th><th>生活支出</th><th>参考差額</th></tr></thead><tbody>'+show.map(m=>'<tr><td>'+esc(m.month.slice(2).replace('-','/'))+(m.partial?'*':'')+'</td><td>'+yenA(m.income)+'</td><td>'+yenA(m.expense)+'</td><td>'+yenSigned(m.net)+'</td></tr>').join('')+'</tbody></table></div>';
- return svg+'<div class="analysis-chart-legend"><span><i class="analysis-dot" style="background:#1b8f87"></i>収入</span><span><i class="analysis-dot" style="background:#c88a42"></i>生活支出（概算）</span></div>'+table;
+ return FinancialViz.markup({kind:'monthly',rows:rows.slice(-MONTHS).map(r=>({month:r.month,income:r.income,expense:r.expense,net:r.net,partial:r.partial}))});
 }
 let monthSelection='';
 function renderCategories(rows){
