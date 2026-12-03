@@ -52,11 +52,11 @@ function renderPosition() {
     '<article class="metric"><div class="name">'+label+'</div><div class="number">'+value+'</div><small>'+esc(note)+'</small></article>').join('');
   const goals = (state.goals || []).filter(g => g.type === 'savings' && Number(g.targetAmount)>0);
   $('#savingProgress').innerHTML = goals.length ? goals.map(g => {
-    const actual = number(g.currentAmount ?? s.savingsBalance), target = number(g.targetAmount);
+    const actual = number(g.currentAmount ?? 0), target = number(g.targetAmount);
     const pct = 100*actual/target;
     return '<h3>'+esc(g.title || '貯金目標')+'</h3><div class="ledger"><span>'+yen(actual)+' / '+yen(target)+'</span><strong>'+pct.toFixed(1)+'%</strong></div>'+
       '<progress class="savings-meter" aria-label="貯金目標の達成率" max="100" value="'+Math.min(100,pct)+'"></progress>'+
-      '<p class="hint">残り '+yen(Math.max(0,target-actual))+' · '+esc(g.deadline || '期限未設定')+' · '+(g.currentAmount == null ? '設定の貯金残高' : '計画に登録した現在額')+'</p>';
+      '<p class="hint">残り '+yen(Math.max(0,target-actual))+' · '+esc(g.deadline || '期限未設定')+' · '+(g.currentAmount == null ? '未配分' : '計画に登録した現在額')+'</p>';
   }).join('') : '<strong>貯金残高 '+yen(s.savingsBalance)+'</strong><p class="note">毎月の積立目標 '+yen(s.saving)+'。下の「貯金目標を追加」で到達目標額を登録すると、達成率と残額が表示されます。</p>';
   $('#bsBasis').textContent = '登録残高から集計。カードの推定基準日 '+today+'。' + (bs.reviewedOn ? ' この画面での最終保存日 '+bs.reviewedOn+'。' : '');
   $('#bsChart').innerHTML = renderBalanceChart(p);
