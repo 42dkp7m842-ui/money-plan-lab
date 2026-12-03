@@ -199,7 +199,7 @@ function adviceCard(title,body,severity='warn'){return '<div class="analysis-adv
 function renderAdvice(rows){
  const adv=[],last=rows.at(-1),f=forecast(state),bad=f.find(x=>x.minCash<0);
  if(bad)adv.push(adviceCard('引落日までの資金不足に注意',bad.minDate+' 時点の予想最低残高 '+yenSigned(bad.minCash)+'。実際のカード請求額と口座残高を確認してください。未登録利用は未反映です。','bad'));
- else if(f.length&&state.cards.length)adv.push(adviceCard('登録済みの引落ではマイナスを予測していません','カードの未確定利用・臨時支出は入っていないため、予備費を確保してください。','good'));
+ else if(!state.settings.cfo?.assumptionsConfirmed||!f.length)adv.push(adviceCard('資金繰り前提を確認する','設定の財務方針・残高基準から確認してください。'));
  if(last){
   const target=monthGoal(last.month);
   if(target>0&&last.net<target)adv.push(adviceCard('参考収支差額が積立目標を下回っています',monthLabel(last.month)+'の参考差額 '+yenSigned(last.net)+'、積立目標 '+yenA(target)+'。差は '+yenA(target-last.net)+'。実際の貯金とは一致しないため口座残高でも確認してください。'));
@@ -212,7 +212,7 @@ function renderAdvice(rows){
  }
  if(rows.length<3)adv.push(adviceCard('収支トレンドの判定は暫定です','Zaimの集計済み月が'+rows.length+'か月分です。最低3か月、できれば6か月のCSVを取り込み、臨時支出と通常支出を分けて分析しましょう。'));
  if(rows.some(m=>m.partial))adv.push(adviceCard('途中開始の月があります','最初の取込日が月初でない月には「途中から」と表示します。月平均の比較や支出減少判定には注意してください。'));
- if(!(state.goals||[]).length)adv.push(adviceCard('目標金額と期限を追加する','「AI計画」タブから目標金額・期限を入れると、達成率と必要月額が計算できます。'));
+ if(!(state.goals||[]).length)adv.push(adviceCard('目標金額と期限を追加する','資金戦略から目標金額・期限を入れると、達成率と必要月額が計算できます。'));
  if(!(state.accounts||[]).length)adv.push(adviceCard('口座残高を定期的に照合する','実際の口座残高が登録されていないため、資金繰り・貯金進捗の精度が下がります。'));
  if(!adv.length)adv.push(adviceCard('まず予定と残高を更新する','分析対象月のZaimデータ、カード請求、貯金残高を更新すると、達成状況の判定精度が上がります。','good'));
  $('#analysisAdvice').innerHTML=adv.slice(0,8).join('');
