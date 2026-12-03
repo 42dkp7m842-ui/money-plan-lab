@@ -61,8 +61,3 @@ const monthLabel=value=>value||'';
  localStorage.setItem(configKey,JSON.stringify({...config(),[$('scenario').value]:Object.fromEntries(['cost','secured','living'].map(id=>[id,$(id).value]))}));goal();$('goal-result').append(' ／ 保存済み')};load();
 })();
 
-{
- const b=document.createElement('button');b.textContent='LIFE OS用の集計JSONを保存';document.body.append(b);
- b.onclick=()=>{const summary={format:'life-os-summary-v1',app:'Money Plan Lab',date:today,lines:[s?.settings?.cash==null?'登録手元資金 未取得':'登録手元資金 '+yen(s.settings.cash)]};
- const u=URL.createObjectURL(new Blob([JSON.stringify(summary)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='life-os-summary-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
-}
