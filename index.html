@@ -121,7 +121,53 @@ details.section.compact-details>summary{padding:0}
  .app > .tabs > .tab{flex:0 0 auto;align-self:stretch;width:100%;height:48px;min-height:48px;max-height:48px;text-align:left;padding:10px 12px}
  .app > .content{padding-bottom:40px}
 }
-</style></head>
+</style>
+<style id="money-dark-contrast">
+/* Dark-mode surface and foreground pairs. Presentation only. */
+html[data-palette=dark]{
+  --bg:#131c24;--paper:#20303e;--ink:#f1f5f9;--text:var(--ink);
+  --muted:#b5c7d4;--line:#455b6c;--navy:#20374b;--accent:#80d3c3;
+  --light:#253f43;--amber:#ffd18b;--red:#ffadb5;
+  --surface:#20303e;--soft:#293d4d;--card:#20303e;--shadow:none;
+  --dark-inset:#182630;--dark-track:#3b5061;
+  color-scheme:dark
+}
+html[data-palette=dark] body,html[data-palette=dark] main{background:var(--bg);color:var(--ink)}
+html[data-palette=dark] :is(.section,.card,.cfo-panel,.cfo-metric,.metric,.info-grid,.info-item,.list-row,.tabs,.tile,.more-link,.quick-action){background:var(--paper);color:var(--ink);border-color:var(--line)}
+html[data-palette=dark] :is(.kpi-line>div,.analysis-metric,.analysis-budget-form,.ai-preview,.dropzone){background:var(--dark-inset);color:var(--ink);border:1px solid var(--line)}
+html[data-palette=dark] :is(.kpi-line strong,.info-item strong,.analysis-metric strong,.metric .number,.cfo-metric strong,.amount,.cash){color:var(--ink)}
+html[data-palette=dark] :is(.field,.field small,.kpi-line small,.analysis-metric small,.analysis-metric em,.info-item span,.metric .name,.metric small,.analysis-small,.analysis-note,.section-lead,.subtle,.hint,.muted,.note,.empty,.footer,.ai-mini,.txrow small,.projection th,.more-arrow,.cfo-kicker){color:var(--muted)}
+html[data-palette=dark] :is(.kpi-line small,.analysis-metric small,.info-item span){font-size:12px;line-height:1.5}
+html[data-palette=dark] .kpi-line>div{min-width:0}
+html[data-palette=dark] .kpi-line strong{display:block;margin-top:5px;font-size:clamp(18px,4.7vw,24px);line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+html[data-palette=dark] :is(input,select,textarea,.field input,.field select,.analysis-budget-row input){background:var(--dark-inset);color:var(--ink);border-color:var(--line)}
+html[data-palette=dark] :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+html[data-palette=dark] :is(.track,.analysis-track,.analysis-gauge,.ai-progress,.bs-track){background:var(--dark-track)}
+html[data-palette=dark] :is(.projection td,.projection th,.analysis-table th,.analysis-table td,.analysis-cat,.analysis-goal,.ledger,.cfo-ledger){border-color:var(--line)}
+html[data-palette=dark] :is(.badge,.analysis-tag,.ai-tags span,.chip){background:#314654;color:#d6e5ef;border-color:var(--line)}
+html[data-palette=dark] :is(.badge.warn,.analysis-tag.warn,.alert,.analysis-advice.warn){background:#3b3023;color:#ffda9c;border-color:#80643e}
+html[data-palette=dark] :is(.badge.bad,.analysis-tag.bad,.alert.bad,.analysis-advice.bad,.btn.danger){background:#452933;color:#ffc0c7;border-color:#85505b}
+html[data-palette=dark] :is(.badge.ok,.alert.ok,.analysis-advice.good){background:#203e36;color:#b9f0d9;border-color:#477966}
+html[data-palette=dark] .analysis-advice{border-color:var(--line)}
+html[data-palette=dark] :is(.btn,.btn.alt,.analysis-whatif button){background:#293f50;color:var(--ink);border-color:#526b7e}
+html[data-palette=dark] :is(.btn.teal,.btn-primary,.chip.active,.tab.active,.selected){background:#305b59;color:#f5fffc;border-color:#50867e}
+html[data-palette=dark] :is(a,.btn.ghost,.back-link,.compact-details>summary){color:var(--accent)}
+html[data-palette=dark] .btn.ghost{background:transparent}
+html[data-palette=dark] .positive{color:#85e4c4!important}
+html[data-palette=dark] .negative{color:#ffadb5!important}
+html[data-palette=dark] :is(.hero,.cfo-hero,.net,.metric:first-child){background:#20374b;color:#f1f5f9}
+html[data-palette=dark] :is(.hero,.cfo-hero,.net) small{color:#c5d8e4}
+html[data-palette=dark] .tab{background:transparent;color:var(--muted)}
+html[data-palette=dark] .tab.active{background:#305b59;color:#f5fffc}
+html[data-palette=dark] .section[style*="background:#f7fafb"]{background:var(--paper)!important}
+html[data-palette=dark] [style*="color:#80909b"]{color:var(--muted)!important}
+html[data-palette=dark] .analysis-chart text[fill="#748595"],html[data-palette=dark] .analysis-chart text[fill="#617184"]{fill:var(--muted)}
+html[data-palette=dark] .analysis-chart text[fill="#b17222"]{fill:var(--amber)}
+html[data-palette=dark] .analysis-chart [stroke="#e5edf1"]{stroke:var(--line)}
+html[data-palette=dark] #categoryBars .barrow{grid-template-columns:minmax(64px,1fr) minmax(0,2.2fr) minmax(76px,auto)}
+html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere;line-height:1.35}
+</style>
+</head>
 <body><div class="app">
 <header class="hero"><div><div class="hero-title">MONEY PLAN LAB.</div><div class="hero-subtitle">PRIVATE FINANCIAL OFFICE</div></div><div class="cfo-header-actions"><button type="button" data-palette aria-label="配色を切り替える">配色</button><button type="button" data-go="settings">設定</button></div></header>
 <nav class="tabs" aria-label="メインメニュー"><button type="button" class="tab active" data-tab="dashboard" aria-current="page">ホーム</button><button type="button" class="tab" data-tab="cards">支出管理</button><button type="button" class="tab" data-tab="analysis">財務分析</button><button type="button" class="tab" data-tab="ai">資金戦略</button></nav>
