@@ -9,7 +9,7 @@ const CFO=(()=>{
  const monthDay=(m,d)=>{const [y,k]=m.split('-').map(Number);return m+'-'+String(Math.min(new Date(y,k,0).getDate(),Math.max(1,Number(d)||1))).padStart(2,'0')};
  const monthAt=(m,i)=>{const [y,k]=m.split('-').map(Number);return day(new Date(y,k-1+i,1)).slice(0,7)};
  function balance(s){const x=s.settings||{},bs=x.balanceSheet||{},accounts=Array.isArray(s.accounts)?s.accounts:[];const cash=bs.cashSource==='accounts'&&accounts.length?accounts.reduce((a,b)=>a+num(b.balance),0):num(x.cash);return {cash,secured:bs.savingSource==='separate'?0:Math.max(0,num(x.savingsBalance)),debt:Math.max(0,num(x.debt))}}
- function signature(s){return JSON.stringify(balance(s))}
+ function signature(s){const x=s.settings||{},b=x.balanceSheet||{};return JSON.stringify({...balance(s),savings:Math.max(0,num(x.savingsBalance)),cashSource:b.cashSource||'cash',savingSource:b.savingSource||'included'})}
  function calculate(s,today,future=[],options={}){
   const x=s.settings||{},p=x.cfo||{},b=balance(s),base=p.asOf;
   const reasons=[];
@@ -21,6 +21,7 @@ const CFO=(()=>{
   if(!known(p.cashRemaining))reasons.push('基準月の未払い現金支出が未設定');
   if(!known(p.savingRemaining))reasons.push('基準月の未確保貯金が未設定');
   if(!p.assumptionsConfirmed)reasons.push('入出金前提が未確認');
+  if(!known(x.salary)||!known(x.cashLiving)||!known(x.saving)||!known(x.scholarship)||!known(x.debtPay))reasons.push('給与・生活費・貯金・返済の前提を確認');
   if(validDate(base)&&base===monthDay(base.slice(0,7),31)&&(num(p.cashRemaining)>0||num(p.savingRemaining)>0))reasons.push('月末基準日の当月未払い・未確保額は0円にするか翌月の予定へ登録');
   if(validDate(base)&&base.slice(0,7)!==today.slice(0,7))reasons.push('月が変わりました。残高と当月残額を再確認');
   if(!validDate(base)||base>today)return {rows:[],daily:[],reasons,available:null,cardAvailable:null,b};
