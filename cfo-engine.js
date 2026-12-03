@@ -26,6 +26,7 @@ const CFO=(()=>{
   if(validDate(base)&&base.slice(0,7)!==today.slice(0,7))reasons.push('月が変わりました。残高と当月残額を再確認');
   if(!validDate(base)||base>today)return {rows:[],daily:[],reasons,available:null,cardAvailable:null,b};
   let cash=b.cash,protectedCash=b.secured,debt=b.debt;
+  if(options.purchase?.date===base)cash-=Math.max(0,num(options.purchase.amount));
   const rows=[],daily=[],reserve=Math.max(0,num(p.reserve));
   const count=36, start=base.slice(0,7), cards=Array.isArray(s.cards)?s.cards:[], plans=Array.isArray(s.monthlyPlans)?s.monthlyPlans:[];
   for(let i=0;i<count;i++){
@@ -35,7 +36,7 @@ const CFO=(()=>{
    add(monthDay(m,x.salaryDay||25),'給与入金',Math.max(0,monthly('income',x.salary)-Math.max(0,num(options.incomeReduction))),'salary',0,true);
    add(monthDay(m,x.salaryDay||25),'臨時収入',monthly('extraIncome',0),'other',0,true);
    const dues=cards.filter(c=>validDate(c.due)&&c.due.slice(0,7)===m);
-   for(const c of dues)add(c.due,'登録カード請求 '+String(c.month||''),-Math.max(0,num(c.amount)),'card',0,c.status==='estimated');
+   for(const c of dues)add(c.due,'登録カード請求 '+String(c.month||''),-Math.max(0,num(c.amount)),'card',0,c.status!=='confirmed');
    if(!dues.length)add(monthDay(m,p.cardDay||27),'未登録カード請求（推定）',-Math.max(0,num(p.futureCard)),'card',0,true);
    add(monthDay(m,x.scholarshipDay||27),'奨学金',-Math.max(0,num(x.scholarship)),'scholarship',0,true);
    const repayDate=monthDay(m,x.debtDay||27),repay=Math.min(debt,monthly('debtPayment',x.debtPay));
