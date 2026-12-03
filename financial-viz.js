@@ -31,7 +31,56 @@ const FinancialViz=(()=>{
   if(c.kind==='liquidity'&&mode!=='cash')return rows.reduce((i,r,j)=>finite(r.low)&&(!finite(rows[i]?.low)||r.low<rows[i].low)?j:i,0);
   return Math.max(0,rows.length-1);
  }
+
+ // A financial bridge, grouped by cash-flow category (not a time-series).
+ // Opening is the balance before the first day's events, closing is engine output.
+ function bridge(c,rows,mode){
+  const key=mode==='cash'?'cash':'free',valid=rows.filter(r=>finite(r[key]));
+  if(!valid.length)return [];
+  const first=valid[0],last=valid.at(-1),events=valid.flatMap(r=>(r.events||[]).map(e=>({...e,date:r.date})));
+  const delta=e=>(finite(e.delta)?e.delta:0)-(mode==='cash'?0:(finite(e.reservation)?e.reservation:0));
+  const opening=first[key]-(first.events||[]).reduce((n,e)=>n+delta(e),0);
+  const groups=[{name:'収入',key:'income',events:[]},{name:'カード',key:'card',events:[]},{name:'支出・返済',key:'expense',events:[]},{name:'貯金確保',key:'saving',events:[]}];
+  // Separate reservations even if a future event has a cash delta as well.
+  for(const e of events){
+   const d=finite(e.delta)?e.delta:0;
+   if(d!==0)groups[d>0?0:e.kind==='card'?1:2].events.push({...e,change:d});
+   if(mode!=='cash'&&finite(e.reservation)&&e.reservation!==0)groups[3].events.push({...e,change:-e.reservation});
+  }
+  let balance=opening;
+  const bars=[{name:'期首',from:0,to:opening,amount:opening,key:'total',events:[],date:first.date}];
+  for(const g of groups){if(!g.events.length)continue;const amount=g.events.reduce((n,e)=>n+e.change,0);bars.push({...g,from:balance,to:balance+amount,amount});balance+=amount}
+  const gap=last[key]-balance;
+  if(Math.abs(gap)>.0001){bars.push({name:'照合差額',from:balance,to:last[key],amount:gap,key:'reconcile',events:[]});balance=last[key]}
+  bars.push({name:'期末',from:0,to:last[key],amount:last[key],key:'total',events:[],date:last.date});
+  return bars;
+ }
+ function bridgePlot(c,rows,mode,selected=null){
+  const bars=bridge(c,rows,mode);if(!bars.length)return '<p class="note">予測残高が未確認です。</p>';
+  const {lo,hi,step}=bounds(bars.flatMap(b=>[b.from,b.to])),L=41,R=397,T=27,B=174,W=410,H=205;
+  const y=v=>B-(v-lo)*(B-T)/(hi-lo),slot=(R-L)/bars.length,bw=Math.min(35,slot*.58),x=i=>L+slot*(i+.5);
+  const unit=v=>new Intl.NumberFormat('ja-JP',{maximumFractionDigits:4}).format(v/10000);
+  const tick=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>lo+i*step).map(v=>'<line class="fv-grid'+(v===0?' fv-zero':'')+'" x1="'+L+'" x2="'+R+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-7)+'" y="'+(y(v)+3)+'" text-anchor="end">'+esc(unit(v))+'</text>').join('');
+  const pieces=bars.map((b,i)=>{
+   const top=y(Math.max(b.from,b.to)),height=Math.abs(y(b.from)-y(b.to)),tone=b.key==='total'?'total':b.amount>=0?'gain':'loss';
+   const value=(b.key!=='total'&&b.amount>0?'+':'')+unit(b.amount);
+   return (i<bars.length-1?'<line class="bridge-link" x1="'+(x(i)+bw/2)+'" x2="'+(x(i+1)-bw/2)+'" y1="'+y(b.to)+'" y2="'+y(b.to)+'"/>':'')+
+   (height===0?'<line class="bridge-empty" x1="'+(x(i)-bw/2)+'" x2="'+(x(i)+bw/2)+'" y1="'+y(b.to)+'" y2="'+y(b.to)+'"/>':'<rect class="bridge-bar bridge-'+tone+(selected===i?' bridge-active':'')+'" x="'+(x(i)-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+height+'"/>')+
+   '<text class="bridge-number" x="'+x(i)+'" y="'+(top-6)+'" text-anchor="middle">'+esc(value)+'</text><text class="bridge-label" x="'+x(i)+'" y="192" text-anchor="middle">'+esc(b.name)+'</text>';
+  }).join('');
+  const hits=bars.map((b,i)=>'<rect class="fv-hit" data-fv-bridge="'+i+'" x="'+(L+i*slot)+'" y="0" width="'+slot+'" height="'+H+'"><title>'+esc(b.name+' '+signed(b.amount))+'</title></rect>').join('');
+  return '<svg class="fv-plot bridge-plot" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="資金増減のウォーターフォール。項目別集計、時系列ではありません。下の増減内訳でも確認できます。"><text x="4" y="11">万円</text>'+tick+pieces+hits+'</svg>';
+ }
+ function bridgeDetail(c,rows,mode,index){
+  const b=bridge(c,rows,mode)[index];if(!b)return '';
+  return '<div class="fv-detail-head"><span>'+esc(b.name)+'</span><strong>'+money(b.amount)+'</strong></div>'+
+  (b.events.length?'<div class="fv-events">'+b.events.map(e=>'<div class="fv-event"><span>'+esc(e.date.slice(5).replace('-','/'))+'　'+esc(e.label)+(e.estimated?'（推定）':'')+'</span><strong>'+signed(e.change)+'</strong></div>').join('')+'</div>':b.key==='reconcile'?'<p class="hint">登録予測残高とイベント集計の差。日別明細を確認してください。</p>':'<p class="hint">'+esc(b.date||'')+' '+(b.name==='期首'?'当日の予定入出金前':'日末時点')+'</p>');
+ }
+ function bridgeRows(c,rows,mode){
+  return '<div class="bridge-ledger">'+bridge(c,rows,mode).map((b,i)=>'<details><summary><span>'+esc(b.name)+'</span><strong>'+ (b.key==='total'?money(b.amount):signed(b.amount))+'</strong></summary>'+bridgeDetail(c,rows,mode,i)+'</details>').join('')+'</div>';
+ }
  function plot(c,rows,mode,selected){
+  if(c.kind==='liquidity')return bridgePlot(c,rows,mode,selected);
   const series=seriesFor(c,mode),reserve=finite(c.reserve)&&mode==='free'&&(c.kind==='liquidity'||c.kind==='strategy')?c.reserve:null;
   const values=rows.flatMap(r=>series.map(s=>r[s.key]));if(reserve!==null)values.push(reserve);
   const {lo,hi,step}=bounds(values),L=60,R=392,T=18,B=165,H=199,n=rows.length;
@@ -50,10 +99,10 @@ const FinancialViz=(()=>{
    marks=series.map(s=>'<path class="fv-line fv-'+s.tone+'" d="'+path(s)+'"/>').join('');
    if(c.kind==='liquidity'&&mode==='free'&&reserve!==null)marks+=rows.map((r,i)=>finite(r.low)&&r.low<reserve?'<circle class="fv-risk-dot" cx="'+x(i)+'" cy="'+y(r.low)+'" r="2.7"/>':'').join('');
   }
-  const active=rows[selected]||rows[0],points=series.map(s=>finite(active?.[s.key])?'<circle class="fv-selected fv-'+s.tone+'" cx="'+x(selected)+'" cy="'+y(active[s.key])+'" r="3.5"/>':'').join('');
-  const zone=reserve===null?'':'<rect class="fv-risk-zone" x="'+L+'" y="'+y(reserve)+'" width="'+(R-L)+'" height="'+(B-y(reserve))+'"/><line class="fv-reserve" x1="'+L+'" x2="'+R+'" y1="'+y(reserve)+'" y2="'+y(reserve)+'"/>';
+  const active=Number.isInteger(selected)?rows[selected]:null,points=series.map(s=>finite(active?.[s.key])?'<circle class="fv-selected fv-'+s.tone+'" cx="'+x(selected)+'" cy="'+y(active[s.key])+'" r="3.5"/>':'').join('');
+  const zone=reserve===null?'':'<line class="fv-reserve" x1="'+L+'" x2="'+R+'" y1="'+y(reserve)+'" y2="'+y(reserve)+'"/>';
   const targets=rows.map((r,i)=>{const left=i===0?L:(x(i-1)+x(i))/2,right=i===n-1?R:(x(i)+x(i+1))/2;return '<rect class="fv-hit" data-fv-point="'+i+'" x="'+left+'" y="'+T+'" width="'+Math.max(0,right-left)+'" height="'+(B-T)+'"><title>'+esc(label(r))+'</title></rect>'}).join('');
-  return '<svg class="fv-plot" viewBox="0 0 410 '+H+'" role="img" aria-label="'+esc(series.map(s=>s.name).join('・')+'の推移。下のスライダーでも日付を選択できます。')+'"><text x="8" y="11">万円</text>'+zone+ticks+marks+'<line class="fv-cursor" x1="'+x(selected)+'" x2="'+x(selected)+'" y1="'+T+'" y2="'+B+'"/>'+points+axes+targets+'</svg><div class="fv-legend">'+series.map(s=>'<span><i class="fv-key fv-'+s.tone+'"></i>'+esc(s.name)+'</span>').join('')+(reserve===null?'':'<span><i class="fv-key fv-threshold"></i>最低確保資金 '+money(reserve)+'</span>')+'</div>';
+  return '<svg class="fv-plot" viewBox="0 0 410 '+H+'" role="img" aria-label="'+esc(series.map(s=>s.name).join('・')+'の推移。下の明細でも数値を確認できます。')+'"><text x="8" y="11">万円</text>'+zone+ticks+marks+(active?'<line class="fv-cursor" x1="'+x(selected)+'" x2="'+x(selected)+'" y1="'+T+'" y2="'+B+'"/>':'')+points+axes+targets+'</svg><div class="fv-legend">'+series.map(s=>'<span><i class="fv-key fv-'+s.tone+'"></i>'+esc(s.name)+'</span>').join('')+(reserve===null?'':'<span><i class="fv-key fv-threshold"></i>最低確保資金 '+money(reserve)+'</span>')+'</div>';
  }
  function options(items,value){return items.map(([v,l])=>'<option value="'+esc(v)+'"'+(String(v)===String(value)?' selected':'')+'>'+esc(l)+'</option>').join('')}
  function summary(c,rows,mode){
@@ -87,35 +136,38 @@ const FinancialViz=(()=>{
  }
  function render(c,period,mode,index,open=false){
   const rows=rowsFor(c,period);if(!rows.length)return '<p class="note">表示できるデータがありません。残高基準日または実績を登録してください。</p>';
-  const selected=Math.min(rows.length-1,Math.max(0,Number.isInteger(index)?index:defaultIndex(c,rows,mode)));
   const periods=c.kind==='liquidity'?[[30,'30日'],[60,'60日']]:c.kind==='strategy'?[[12,'12か月'],[24,'24か月'],[36,'36か月']]:c.kind==='monthly'?[[3,'3か月'],[6,'6か月'],[12,'12か月']]:[];
-  const modes=c.kind==='liquidity'?[['free','自由残高'],['cash','現預金']]:c.kind==='strategy'?[['free','自由残高'],['cash','現預金'],['loan','借入残元本']]:[];
-  const warning=c.reference?'<p class="fv-reference">前提未確認 · 参考値</p>':'';
-  return '<div class="fv-toolbar"><span class="fv-eyebrow">'+esc(label(rows[0]))+' — '+esc(label(rows.at(-1)))+'</span><div class="fv-controls">'+(periods.length?'<label><span>期間</span><select data-fv-period>'+options(periods,period)+'</select></label>':'')+(modes.length?'<label><span>指標</span><select data-fv-mode>'+options(modes,mode)+'</select></label>':'')+'</div></div>'+warning+summary(c,rows,mode)+'<div class="fv-graph">'+plot(c,rows,mode,selected)+'</div><div class="fv-scrub"><button type="button" data-fv-shift="-1" aria-label="前の日付"'+(selected===0?' disabled':'')+'>‹</button><label><span>日付を選択 · '+esc(label(rows[selected]))+'</span><input type="range" data-fv-index min="0" max="'+(rows.length-1)+'" value="'+selected+'" aria-label="表示する日付" aria-valuetext="'+esc(label(rows[selected]))+'"'+(rows.length===1?' disabled':'')+'></label><button type="button" data-fv-shift="1" aria-label="次の日付"'+(selected===rows.length-1?' disabled':'')+'>›</button></div><div class="fv-detail" aria-live="polite">'+detail(c,rows[selected],mode)+'</div><details class="fv-details"'+(open?' open':'')+'><summary>'+ (c.kind==='liquidity'?'日別明細':c.kind==='net'?'記録一覧':'月別明細')+' · 円</summary>'+table(c,rows)+'</details>';
+  const modes=c.kind==='liquidity'?[['free','自由残高'],['cash','現預金']]:c.kind==='strategy'?[[ 'free','自由残高'],['cash','現預金'],['loan','借入残元本']]:[];
+  const warning=c.reference?'<p class="fv-reference">前提未確認・参考値</p>':'';
+  const liq=c.kind==='liquidity',last=rows.at(-1),lows=rows.filter(r=>finite(r.low)),min=lows.reduce((a,r)=>!a||r.low<a.low?r:a,null),key=mode==='cash'?'cash':'free';
+  const kpis=liq?'<div class="bridge-heading"><small>期末予測'+(mode==='cash'?'現預金':'自由残高')+'</small><strong>'+money(last[key])+'</strong></div>':summary(c,rows,mode);
+  const risk=liq&&finite(c.reserve)&&min&&min.low<c.reserve;
+  const foot=liq?'<div class="bridge-footer"><div><span>期間最低自由残高（日中）</span><strong class="'+(risk?'fv-risk':'')+'">'+money(min?.low)+'</strong></div>'+(finite(c.reserve)&&min?'<div><span>最低確保資金との差</span><strong class="'+(risk?'fv-risk':'')+'">'+signed(min.low-c.reserve)+'</strong></div>':'')+'</div>'+(risk?'<p class="fv-reference">基準を下回る日 '+lows.filter(r=>r.low<c.reserve).length+'日・最低 '+esc(min.date)+'</p>':''):'';
+  const toolbar='<div class="fv-toolbar"><span class="fv-eyebrow">'+esc(label(rows[0]))+' — '+esc(label(last))+'</span><div class="fv-controls">'+(periods.length?'<label><span class="fv-sr">期間</span><select aria-label="表示期間" data-fv-period>'+options(periods,period)+'</select></label>':'')+(modes.length?'<label><span class="fv-sr">指標</span><select aria-label="表示指標" data-fv-mode>'+options(modes,mode)+'</select></label>':'')+'</div></div>';
+  const selected=Number.isInteger(index)?Math.max(0,Math.min((liq?bridge(c,rows,mode).length:rows.length)-1,index)):null;
+  const showDetail=selected!==null?(liq?bridgeDetail(c,rows,mode,selected):detail(c,rows[selected],mode)):'';
+  return toolbar+warning+kpis+'<div class="fv-graph">'+plot(c,rows,mode,selected)+'</div>'+(liq?'<p class="bridge-note">期間の増減を項目別に集計（時系列ではありません）。</p>':'')+foot+'<div class="fv-detail" aria-live="polite"'+(selected===null?' hidden':'')+'>'+showDetail+'</div>'+(liq?'<details class="fv-details"><summary>増減内訳</summary>'+bridgeRows(c,rows,mode)+'</details>':'')+'<details class="fv-details"'+(open?' open':'')+'><summary>'+(liq?'日別明細':c.kind==='net'?'記録一覧':'月別明細')+' · 円</summary>'+table(c,rows)+'</details>';
  }
  function initial(c){return {period:c.kind==='liquidity'?60:c.kind==='strategy'?36:12,mode:'free'}}
  function markup(c){const {period,mode}=initial(c);return '<div class="fv-report" data-fv-config="'+esc(JSON.stringify(c))+'" data-period="'+period+'" data-mode="'+mode+'">'+render(c,period,mode)+'</div>'}
  function redraw(el,changes={}){
   const c=JSON.parse(el.dataset.fvConfig),period=changes.period??Number(el.dataset.period),mode=changes.mode??el.dataset.mode,rows=rowsFor(c,period);
-  const index=changes.index??defaultIndex(c,rows,mode);
+  const index=changes.index??null;
   const open=!!el.querySelector('.fv-details')?.open;
   el.dataset.period=period;el.dataset.mode=mode;el.dataset.index=index;
   el.innerHTML=render(c,period,mode,index,open);
  }
  function updatePoint(el,index){
-  const c=JSON.parse(el.dataset.fvConfig),mode=el.dataset.mode,rows=rowsFor(c,Number(el.dataset.period));
-  if(!rows.length)return;
-  index=Math.max(0,Math.min(rows.length-1,index));el.dataset.index=index;
+  const c=JSON.parse(el.dataset.fvConfig),mode=el.dataset.mode,rows=rowsFor(c,Number(el.dataset.period)),liq=c.kind==='liquidity';
+  const length=liq?bridge(c,rows,mode).length:rows.length;if(!length)return;
+  index=Math.max(0,Math.min(length-1,index));el.dataset.index=index;
   el.querySelector('.fv-graph').innerHTML=plot(c,rows,mode,index);
-  const range=el.querySelector('[data-fv-index]');range.value=index;range.setAttribute('aria-valuetext',label(rows[index]));
-  range.parentElement.querySelector('span').textContent='日付を選択 · '+label(rows[index]);
-  el.querySelector('[data-fv-shift="-1"]').disabled=index===0;el.querySelector('[data-fv-shift="1"]').disabled=index===rows.length-1;
-  el.querySelector('.fv-detail').innerHTML=detail(c,rows[index],mode);
+  const pane=el.querySelector('.fv-detail');pane.hidden=false;
+  pane.innerHTML=liq?bridgeDetail(c,rows,mode,index):detail(c,rows[index],mode);
  }
  if(typeof document!=='undefined'){
-  document.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-fv-index]'))updatePoint(t.closest('.fv-report'),Number(t.value))});
   document.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-fv-period],[data-fv-mode]')){const el=t.closest('.fv-report'),period=t.matches('[data-fv-period]');redraw(el,period?{period:Number(t.value)}:{mode:t.value});el.querySelector(period?'[data-fv-period]':'[data-fv-mode]')?.focus()}});
-  document.addEventListener('click',e=>{const t=e.target.closest('[data-fv-point],[data-fv-shift]');if(!t)return;const el=t.closest('.fv-report');if(t.hasAttribute('data-fv-point'))updatePoint(el,Number(t.dataset.fvPoint));else updatePoint(el,Number(el.querySelector('[data-fv-index]').value)+Number(t.dataset.fvShift))});
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-fv-point],[data-fv-bridge]');if(!t)return;updatePoint(t.closest('.fv-report'),Number(t.dataset.fvPoint??t.dataset.fvBridge))});
  }
  function balance(p){
   const {assets,liabilities,net}=p,scale=Math.max(0,assets,liabilities);
@@ -123,6 +175,6 @@ const FinancialViz=(()=>{
   const bar=(name,value,tone)=>'<div class="fv-bs-row"><div><span>'+name+'</span><strong>'+money(value)+'</strong></div><div class="fv-bs-track"><span class="fv-bs-'+tone+'" style="width:'+Math.max(0,Math.min(100,value/scale*100))+'%"></span></div></div>';
   return '<div class="fv-balance"><div class="fv-bs-total"><small>NET ASSETS / 純資産（登録分）</small><strong class="'+(net<0?'fv-risk':'')+'">'+money(net)+'</strong><span>'+ (net<0?'登録負債が登録資産を上回っています。':'登録資産から登録負債を控除した金額です。')+'</span></div>'+bar('資産合計',assets,'assets')+bar('負債合計',liabilities,'liabilities')+'<div class="fv-bs-ratio"><span>負債 ÷ 資産</span><strong>'+(assets>0?(liabilities/assets*100).toFixed(1)+'%':'算出不可')+'</strong></div><p class="hint">2本の棒は同じ金額尺度。'+(p.estimate?'カード未払額は推定。':'')+(p.bs?.studentPrincipal==null?'奨学金元本未登録。':'')+'登録値のみを表示しています。</p></div>';
  }
- return {markup,render,plot,rowsFor,defaultIndex,balance,bounds};
+ return {markup,render,plot,rowsFor,defaultIndex,balance,bounds,bridge};
 })();
 if(typeof module==='object'&&module.exports)module.exports=FinancialViz;
