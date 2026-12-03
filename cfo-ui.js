@@ -70,11 +70,12 @@
   q('cfoScenarioResult').textContent=!m.rows.length?'残高基準日を設定してください。':'12か月後の自由残高　標準 '+fmt(m.rows[11]?.free)+' ／ 変更案 '+fmt(s.rows[11]?.free)+'\n変更案の予測最低自由残高（12か月） '+fmt(Math.min(...s.rows.slice(0,12).map(r=>r.minFree)))+'\n試算のみ。現在の設定は変更しません。';
  }
  q('cfoPolicyForm').onsubmit=e=>{e.preventDefault();const ids=['cfoReserve','cfoFutureCard','cfoCashRemaining','cfoSavingRemaining'],asOf=q('cfoAsOf').value,cardDay=Number(q('cfoCardDay').value);if(!ids.every(id=>CFO.known(q(id).value))||!CFO.validDate(asOf)||asOf>now()||cardDay<1||cardDay>31||!Number.isInteger(cardDay)||!q('cfoConfirm').checked)return notice('基準日・金額・前提確認を入力してください');state.settings.cfo={...p(),asOf,reserve:+q('cfoReserve').value,futureCard:+q('cfoFutureCard').value,cardDay,cashRemaining:+q('cfoCashRemaining').value,savingRemaining:+q('cfoSavingRemaining').value,balanceSignature:CFO.signature(state),assumptionsConfirmed:true};save();renderAll();notice('財務方針と残高基準を保存しました')};
+ q('cfoGoalNew').onsubmit=e=>{e.preventDefault();const title=q('cfoGoalName').value.trim(),target=q('cfoGoalTarget').value,type=q('cfoGoalType').value,deadline=q('cfoGoalDeadline').value;if(!title||!CFO.known(target)||+target<=0||deadline&&!CFO.validDate(deadline))return notice('目標名・金額・期限を確認してください');state.goals.push({id:'goal-'+Date.now(),title,type,targetAmount:+target,deadline});save();e.target.reset();renderAll();notice('目標を登録しました')};
  q('cfoPurchaseCalc').onclick=purchase;q('cfoScenarioCalc').onclick=scenario;
  q('cfoPurchaseDate').value=CFO.shift(now(),1);
  document.addEventListener('click',e=>{const b=e.target.closest('[data-cfo-go]');if(b)goto(b.dataset.cfoGo)});
  q('analysisMonth').addEventListener('change',actual);
- const oldRender=renderAll;function refresh(){home();control();policy();strategy();actual();review()}
+ const oldRender=renderAll;function refresh(){home();control();policy();strategy();actual();review();if(!q('cardMonth').value)q('cardMonth').value=dateMonth();if(!q('cardDue').value)q('cardDue').value=CFO.shift(now(),1)}
  renderAll=function(){oldRender();refresh()};refresh();
  window.addEventListener('pageshow',()=>{try{const updated=JSON.parse(localStorage.getItem(KEY)||'null');if(updated?.settings&&Array.isArray(updated.cards)&&Array.isArray(updated.fixed))state=updated;renderAll()}catch{}});
 })();
