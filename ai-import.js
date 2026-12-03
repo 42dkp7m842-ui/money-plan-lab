@@ -105,7 +105,7 @@ function commit(){
 }
 function progress(goal){
  const existing=state.settings||{};
- const current=goal.currentAmount!==undefined?goal.currentAmount:goal.type==='savings'?(Number(existing.savingsBalance)||0):0;
+ const current=goal.currentAmount!==undefined?goal.currentAmount:0;
  const pct=goal.targetAmount>0?Math.min(100,Math.max(0,current/goal.targetAmount*100)):0;
  return{current,pct};
 }
@@ -117,7 +117,7 @@ function renderAi(){
  $('#aiGoalList').innerHTML=goals.length?goals.map((g,i)=>{
   const pr=progress(g);
   return '<div class="list-row"><div class="ai-split"><div class="list-main"><strong>'+esc(g.title)+'</strong><small>'+esc(g.deadline||'期限未指定')+' · 目標 '+yen(g.targetAmount)+'</small></div><button class="btn danger" type="button" data-ai-del-goal="'+i+'">削除</button></div>'+
-  '<div class="ai-progress"><span style="width:'+pr.pct.toFixed(1)+'%"></span></div><div class="ai-mini">'+yen(pr.current)+' / '+yen(g.targetAmount)+' ('+pr.pct.toFixed(1)+'%)'+(g.memo?' · '+esc(g.memo):'')+'</div></div>';
+  '<div class="ai-progress"><span style="width:'+pr.pct.toFixed(1)+'%"></span></div><div class="ai-mini">'+(g.currentAmount===undefined?'未配分':yen(pr.current))+' / '+yen(g.targetAmount)+' ('+pr.pct.toFixed(1)+'%)'+(g.memo?' · '+esc(g.memo):'')+'</div></div>';
  }).join(''):'<p class="empty">ChatGPTで作った目標はまだありません。</p>';
  $('#aiMonthList').innerHTML=plans.length?[...plans].sort((a,b)=>a.month.localeCompare(b.month)).map((p)=>{
   const tags=FIELDS.filter(k=>p[k]!==undefined).map(k=>'<span>'+esc(LABELS[k])+'：'+yen(p[k])+'</span>').join('');
