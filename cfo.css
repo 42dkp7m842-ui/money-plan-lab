@@ -99,3 +99,161 @@ html[data-palette=dark] :is(.projection,.analysis-table) td{background:var(--pap
 .liq-table .liq-min-row td,html[data-palette=dark] .liq-table .liq-min-row td{background:var(--report-selected);font-weight:650}
 @media(min-width:900px){.app{grid-template-columns:190px minmax(0,1fr)}.app>.tabs>.tab.active,html[data-palette=dark] .app>.tabs>.tab.active{box-shadow:inset 3px 0 0 var(--report-line)}#cfoHome>.liq-panel{grid-column:1/-1}#cfoHome>.cfo-hero{align-self:stretch}.liq-chart{max-height:340px}}
 @media(max-width:480px){.app>.hero,html[data-palette=dark] .app>.hero{padding:14px 12px!important}.hero .hero-title{font-size:14px;letter-spacing:.035em}.hero .hero-subtitle{font-size:8px;letter-spacing:.1em}.section{padding:16px 12px}.cfo-metric{padding:11px}.liq-kpis>div+div{padding-left:9px}.liq-caption{font-size:9px}.liq-legend{gap:6px 10px}.cfo-hero{padding:18px}}
+
+/* CFO 2.2 | Private Office — editorial restraint, generous space.
+   Presentation only. Keep navigation, storage and financial logic intact. */
+:root{
+ --bg:#f5f4f0;--paper:#fffefa;--ink:#232e38;--muted:#58636b;--line:#e0e0da;
+ --navy:#263540;--accent:#46685e;--red:#a23846;--amber:#85622e;
+ --report-inset:#f7f6f2;--report-selected:#eaece7;--report-line:#46685e;
+ --report-fill:#e7ede7;--report-reserve:#85622e;--report-low:#63716d;
+ --office-brand:#6c604c;--office-hero:#25353a;--office-hero-ink:#f8f5ee;
+ --office-hero-muted:#d1d9d3;--office-hero-rule:#52615e;
+ --office-space:clamp(20px,3.4vw,40px);
+}
+html[data-palette=dark]{
+ --bg:#141b20;--paper:#1c262c;--ink:#edf0eb;--muted:#bdc8c6;--line:#39464a;
+ --navy:#25353a;--accent:#a8c5b4;--red:#ffb4bf;--amber:#e3c38e;
+ --report-inset:#202b30;--report-selected:#2a393e;--report-line:#a8c5b4;
+ --report-fill:#2a3c37;--report-reserve:#e3c38e;--report-low:#b5c4c0;
+ --office-brand:#d1bf9a;--office-hero:#283a37;--office-hero-ink:#faf7ef;
+ --office-hero-muted:#d0ded6;--office-hero-rule:#536a60;
+ --dark-inset:var(--report-inset);--dark-track:#39464a;
+}
+body,html[data-palette=dark] body,html[data-palette=dark] main{background:var(--bg);color:var(--ink);line-height:1.7}
+.app{max-width:1360px}
+.app>.hero,html[data-palette=dark] .app>.hero{
+ background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);
+ padding:22px var(--office-space)!important;overflow:visible;gap:10px;
+}
+.hero .hero-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,3vw,27px);font-weight:400;letter-spacing:.035em;line-height:1.15}
+.hero .hero-subtitle{color:var(--office-brand);font-size:9px;font-weight:600;letter-spacing:.18em;margin-top:7px}
+.cfo-header-actions{gap:4px}
+.cfo-header-actions button,html[data-palette=dark] .cfo-header-actions button{
+ background:transparent;color:var(--ink);border:1px solid transparent;border-radius:4px;
+ padding:7px 10px;font-size:12px;font-weight:500;min-height:44px;margin:0;
+}
+.cfo-header-actions button:hover{border-color:var(--line)}
+.app>.content{padding:var(--office-space) var(--office-space) calc(100px + env(safe-area-inset-bottom,0px))}
+.app>.tabs,html[data-palette=dark] .app>.tabs{background:var(--paper);border-color:var(--line)}
+.app>.tabs>.tab{font-weight:500;color:var(--muted);letter-spacing:.02em;border-radius:0}
+.app>.tabs>.tab.active,html[data-palette=dark] .app>.tabs>.tab.active{background:transparent;color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--report-line)}
+.cfo-kicker{color:var(--office-brand);font-weight:600;font-size:11px;letter-spacing:.17em;line-height:1.5}
+.cfo-title{font-family:Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:400;letter-spacing:-.035em;font-size:clamp(29px,5vw,43px);margin:8px 0 26px;line-height:1.2}
+.section,.cfo-panel,.metric,.more-link,.quick-action{border-radius:6px;box-shadow:none}
+.section{padding:clamp(22px,3.5vw,34px);margin-top:24px;min-width:0}
+.section h2{font-size:17px;font-weight:600;letter-spacing:-.015em;margin-bottom:20px;line-height:1.45}
+.section h3{font-weight:600;line-height:1.5}
+#cfoHome{display:flex;flex-direction:column;gap:0}
+#cfoHome>.cfo-title{margin-bottom:26px}
+#cfoHome>.section{margin:24px 0 0}
+#cfoHome>.cfo-hero,html[data-palette=dark] #cfoHome>.cfo-hero{
+ background:var(--office-hero);color:var(--office-hero-ink);border:0;
+ border-radius:6px;padding:clamp(26px,4.5vw,48px);
+}
+.cfo-hero>small,.cfo-hero small,.cfo-hero p,html[data-palette=dark] .cfo-hero small{color:var(--office-hero-muted);font-weight:500}
+.cfo-hero>small{font-size:12px;letter-spacing:.035em}
+.cfo-hero .cfo-big{font-weight:450;font-size:clamp(35px,7.5vw,62px);letter-spacing:-.055em;margin:12px 0 8px;line-height:1.15}
+.cfo-hero p{font-size:12px;line-height:1.8;margin:0 0 25px}
+.cfo-hero .cfo-ledger{border-top:1px solid var(--office-hero-rule);border-bottom:0;padding:18px 0 0;color:var(--office-hero-ink)}
+#cfoHome>.cfo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:24px 0 0;background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#cfoHome>.cfo-grid>.cfo-metric,html[data-palette=dark] #cfoHome>.cfo-grid>.cfo-metric{background:transparent;border:0;border-radius:0;padding:22px 18px}
+#cfoHome>.cfo-grid>.cfo-metric:nth-child(even){border-left:1px solid var(--line)}
+#cfoHome>.cfo-grid>.cfo-metric:nth-child(n+3){border-top:1px solid var(--line)}
+.cfo-metric strong{font-weight:500;font-size:clamp(21px,4.1vw,31px);letter-spacing:-.045em;margin:8px 0;line-height:1.25}
+.cfo-metric small{font-size:12px;color:var(--muted);line-height:1.55}
+.cfo-ledger,.ledger{font-size:14px;padding:16px 0;gap:16px}
+.cfo-ledger strong,.ledger strong{font-weight:550}
+.cfo-alert{background:transparent;border-left:2px solid var(--report-reserve);padding:8px 0 8px 15px;margin:12px 0;font-size:13px;line-height:1.75}
+.btn,.btn.alt,.btn.teal,.quick-action,.analysis-whatif button{font-weight:550;border-radius:4px;font-size:13px;padding:11px 16px;min-height:44px}
+.btn:not(.alt):not(.teal):not(.ghost):not(.danger),.btn.teal{background:var(--office-hero);border-color:var(--office-hero);color:var(--office-hero-ink)}
+html[data-palette=dark] .btn:not(.alt):not(.teal):not(.ghost):not(.danger),html[data-palette=dark] .btn.teal{background:#b8cfc0;border-color:#b8cfc0;color:#172b25}
+.btn.alt,.quick-action,html[data-palette=dark] .btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost{color:var(--accent);background:transparent}
+.form-actions{gap:10px;margin-top:24px}
+#cfoHome>.form-actions{margin:22px 0 0}
+.field{font-size:13px;font-weight:550;line-height:1.6}
+.input-grid{gap:20px 16px}
+.field input,.field select,textarea,.analysis-budget-row input,html[data-palette=dark] :is(.field input,.field select,textarea,.analysis-budget-row input){background:var(--report-inset);border-color:var(--line);border-radius:4px;padding:12px;color:var(--ink);min-width:0}
+.field input,.field select{font-size:16px;margin-top:7px}
+.info-item,.kpi-line>div,.analysis-metric,.analysis-budget-form,.ai-preview,.dropzone{border-radius:4px;padding:18px}
+.analysis-metrics{gap:12px}
+.analysis-metric strong,.kpi-line strong,.info-item strong{font-weight:550;font-variant-numeric:tabular-nums}
+.list-row,.txrow,.analysis-cat{padding-block:16px}
+.projection th,.analysis-table th,html[data-palette=dark] :is(.projection,.analysis-table) th{background:var(--report-inset);color:var(--muted);font-weight:550;padding:13px 12px}
+.projection td,.analysis-table td{padding:16px 12px}
+.hint,.note,.section-lead,.dashboard-note,.analysis-note{font-size:12px;line-height:1.8}
+.cfo-panel summary{font-weight:550;padding:15px 0}
+.liq-panel h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,4vw,32px);font-weight:400;border:0;margin:0 0 16px;padding:0;letter-spacing:-.03em}
+.liq-panel h2 span{font-family:system-ui,sans-serif;color:var(--muted);font-size:12px}
+.liq-caption{font-size:11px;letter-spacing:.07em;font-weight:500;line-height:1.6}
+.liq-kpis{border-top:0;border-bottom:1px solid var(--line);margin:18px 0 20px}
+.liq-kpis>div{padding:5px 14px 22px 0}
+.liq-kpis>div+div{border:0;padding-left:20px}
+.liq-kpis small{font-size:12px;line-height:1.65}
+.liq-kpis strong{font-weight:450;font-size:clamp(23px,4.7vw,38px);letter-spacing:-.045em;margin:8px 0}
+.liq-chart-wrap{margin:14px auto 0;max-width:800px}
+.liq-chart{max-height:none}
+.liq-chart text{font-weight:400}
+.liq-grid{stroke-width:.75}
+.liq-area{opacity:.5}
+.liq-line{stroke-width:1.75}
+.liq-legend{margin:16px 0 20px;gap:10px 18px;font-size:12px}
+.liq-details{margin-top:16px}
+.liq-details .scroll-x{max-height:360px}
+.liq-table .liq-min-row td,html[data-palette=dark] .liq-table .liq-min-row td{background:var(--report-selected)}
+#dashboard>.guide-entry{margin-top:22px;border-top:1px solid var(--line);padding:12px 0 0}
+#dashboard>.guide-entry .btn{border:0;padding-right:0;color:var(--muted);font-weight:500}
+#guide summary{font-weight:550;padding:22px}
+#guide .guide-body{padding:24px}
+.footer{color:var(--muted);padding:10px 16px 30px;font-size:11px}
+@media(min-width:760px){
+ #cfoHome>.cfo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #cfoHome>.cfo-grid>.cfo-metric:nth-child(n){border:0;padding:24px 18px}
+ #cfoHome>.cfo-grid>.cfo-metric:nth-child(n+2){border-left:1px solid var(--line)}
+ #cfoHome>.cfo-grid .cfo-metric strong{font-size:clamp(20px,2.5vw,30px)}
+}
+@media(min-width:900px){
+ .app{grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto 1fr auto}
+ .app>.tabs{padding:36px 18px;border-right:1px solid var(--line);gap:10px}
+ .app>.tabs>.tab.active,html[data-palette=dark] .app>.tabs>.tab.active{box-shadow:inset 2px 0 0 var(--report-line)}
+ .app>.content{padding:40px 44px 48px}
+ #cfoHome>.cfo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cfoHome>.cfo-grid>.cfo-metric:nth-child(n){border:0;padding:24px}
+ #cfoHome>.cfo-grid>.cfo-metric:nth-child(even){border-left:1px solid var(--line)}
+ #cfoHome>.cfo-grid>.cfo-metric:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media(min-width:1150px){
+ #cfoHome{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+ #cfoHome>.cfo-kicker,#cfoHome>.cfo-title,#cfoHome>.cfo-hero,#cfoHome>.cfo-grid,#cfoHome>.liq-panel,#cfoHome>.form-actions{grid-column:1/-1}
+ #cfoHome>.cfo-title{margin:-17px 0 0}
+ #cfoHome>.cfo-grid,#cfoHome>.section,#cfoHome>.form-actions{margin:0}
+ #cfoHome>.cfo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #cfoHome>.cfo-grid>.cfo-metric:nth-child(n){border:0;padding:24px 20px}
+ #cfoHome>.cfo-grid>.cfo-metric:nth-child(n+2){border-left:1px solid var(--line)}
+}
+@media(max-width:480px){
+ .app>.hero,html[data-palette=dark] .app>.hero{padding:15px 18px!important;gap:6px}
+ .hero .hero-title{font-size:19px;letter-spacing:0}
+ .hero .hero-subtitle{font-size:8px;letter-spacing:.11em}
+ .cfo-header-actions button,html[data-palette=dark] .cfo-header-actions button{padding:6px;font-size:11px}
+ .app>.content{padding-inline:18px}
+ .section{padding:22px 17px}
+ #cfoHome>.cfo-grid>.cfo-metric,html[data-palette=dark] #cfoHome>.cfo-grid>.cfo-metric{padding:19px 13px}
+ .cfo-metric small{font-size:11px}
+ .liq-kpis>div+div{padding-left:10px}
+ .liq-kpis small,.liq-legend{font-size:11px}
+ .liq-caption{font-size:10px}
+ .liq-chart-wrap{margin-inline:-5px}
+ .input-grid{gap:16px 10px}
+ .btn,.btn.alt,.btn.teal{padding:10px 12px}
+}
+@media(max-width:355px){
+ .hero .hero-title{font-size:16px}
+ .hero .hero-subtitle{font-size:7px}
+ .app>.hero,html[data-palette=dark] .app>.hero{padding-inline:12px!important}
+ .app>.content{padding-inline:12px}
+ .cfo-hero .cfo-big{font-size:32px}
+ .liq-kpis strong{font-size:20px}
+ .input-grid{grid-template-columns:1fr}
+}
