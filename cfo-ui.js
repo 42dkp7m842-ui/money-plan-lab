@@ -56,6 +56,8 @@
   const pol=p();
   for(const [id,key] of [['cfoAsOf','asOf'],['cfoReserve','reserve'],['cfoFutureCard','futureCard'],['cfoCardDay','cardDay'],['cfoCashRemaining','cashRemaining'],['cfoSavingRemaining','savingRemaining']])q(id).value=value(pol[key])||(key==='cardDay'?'27':'');
   for(const [id,key] of [['cfoReserve','reserve'],['cfoFutureCard','futureCard'],['cfoCashRemaining','cashRemaining'],['cfoSavingRemaining','savingRemaining']])if(pol[key]===0)q(id).value='0';
+  if(!CFO.validDate(pol.asOf))q('cfoAsOf').value=now();
+  if(CFO.validDate(pol.asOf)&&pol.asOf.slice(0,7)!==dateMonth()){q('cfoCashRemaining').value='';q('cfoSavingRemaining').value=''}
   q('cfoConfirm').checked=false;
   q('cfoBalanceSource').textContent='現在の登録残高 '+fmt(CFO.balance(state).cash)+' ／ 確保済み貯金（現預金内） '+yen(CFO.balance(state).secured)+'。基準日は当日の入出金を反映済みの残高として登録してください。';
  }
@@ -120,7 +122,7 @@
   const d=document, style=d.createElement('style');
   style.textContent=`
 :root{--bg:#f4f4f1;--paper:#fff;--ink:#242a2a;--muted:#606b69;--line:#dedfda;--accent:#42675b;--report-line:#42675b;--report-inset:#f1f3ef;--office-hero:#293632}
-html[data-palette=dark]{--bg:#25292a;--paper:#303536;--ink:#f0f1ec;--muted:#b6bfbb;--line:#454c4b;--accent:#a7c0ae;--report-line:#a7c0ae;--report-inset:#282d2e;--office-hero:#303c37}
+html[data-palette=dark]{--bg:#25292a;--paper:#303536;--ink:#f0f1ec;--muted:#b6bfbb;--line:#454c4b;--accent:#a7c0ae;--report-line:#a7c0ae;--report-inset:#282d2e;--office-hero:#303c37;--navy:#303536;--report-selected:#394441;--report-fill:#353e3b;--dark-track:#454c4b}
 .app .section,.app .cfo-panel,.app .metric,.app .cfo-hero,#cfoHome>.cfo-grid{border-radius:14px;box-shadow:none}
 .app .section{padding:16px;margin-block:12px}.app .cfo-title{font-size:26px;font-weight:700;margin:4px 0 16px;letter-spacing:-.025em}.app .cfo-kicker{font-size:11px}.app .section h2{font-size:17px;font-weight:700}.app .note,.app .hint{font-size:12px;line-height:1.6}
 .app .input-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.app .input-grid>*{min-width:0}.app .field{min-width:0;overflow-wrap:anywhere;font-size:12px}.app .field input,.app .field select,.app .field textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:16px;border-radius:9px;min-height:46px}.app input[type=date],.app input[type=month]{display:block;appearance:none;-webkit-appearance:none;text-align:left}.app input::-webkit-date-and-time-value{min-height:1.2em;text-align:left}
@@ -150,14 +152,20 @@ html[data-palette=dark]{--bg:#25292a;--paper:#303536;--ink:#f0f1ec;--muted:#b6bf
   const pf=q('cfoPolicyForm'), grid=pf.querySelector('.input-grid'), sub=d.createElement('div');sub.className='input-grid';
   for(const id of ['cfoReserve','cfoFutureCard','cfoCardDay'])sub.append(q(id).parentElement);
   grid.after(sub);fold(sub,'通常の設定：予備資金・カード引落見込み',!CFO.known(p().reserve)||!CFO.known(p().futureCard));
+  const todayBtn=d.createElement('button');todayBtn.type='button';todayBtn.className='btn alt';todayBtn.textContent='確認日を今日にする';todayBtn.onclick=()=>{q('cfoAsOf').value=now();q('cfoConfirm').checked=false};q('cfoAsOf').parentElement.append(todayBtn);
+  d.addEventListener('invalid',e=>{for(let el=e.target.parentElement;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true},true);
   const short=d.createElement('p');short.className='note';short.textContent='残高の日付と今月の残りだけ確認。支払済み・貯金済みの金額は含めません。通常の設定は変更があるときだけ開きます。';pf.prepend(short);
   text(pf.querySelector('button[type=submit],button.btn'),'確認して資金繰りを更新');
   const go=d.createElement('div');go.className='section';go.innerHTML='<h2>日常の更新</h2><p class="note">残高・予備資金・今月の残りは同じ画面で確認できます。</p><button class="btn alt" type="button" data-simple-go="balance">残高と資金繰りの設定 ›</button>';settings.prepend(go);
   for(const id of ['settingsForm','accountForm','exportBackup']){const el=q(id);if(el)fold(el.closest('.section'),id==='settingsForm'?'通常の給与・返済・月間予算':id==='accountForm'?'口座別の残高管理':'バックアップ・復元')}
+  const analysis=q('analysis');
+  for(const [id,title] of [['analysisMetrics','目標達成の補足データ'],['analysisSpendingMix','固定費・高額支出の内訳'],['analysisProjection','積立額のシミュレーション'],['analysisAdvice','確認すること'],['analysisBigItems','大きな支払い'],['analysisQuality','データの確認事項']]){const el=q(id);if(el)fold(el.closest('.section'),title)}
+  const cat=q('analysisMonth').closest('.section');q('cfoStatements').after(cat);
   const cardForm=q('cardForm').closest('.section'),cardList=q('cardList').closest('.section');q('cfoControlSummary').after(cardForm,cardList);
   fold(q('cfoPurchaseCalc').closest('.section'),'購入判断シミュレーション');
   fold(q('cfoScenarioCalc').closest('.section'),'収入減少・家賃増加のシミュレーション');
   const importEl=q('cfoAiImport');if(importEl)fold(importEl,'ChatGPTの計画を取り込む');
+  const reviewLink=d.createElement('div');reviewLink.className='section';reviewLink.innerHTML='<h2>定期チェック</h2><button type="button" class="btn alt" data-simple-go="review">週次・月次の確認 ›</button>';settings.append(reviewLink);
   const guide=q('guide');if(guide){const guideIntro=guide.querySelector('.guide-intro');if(guideIntro)guideIntro.textContent='ホームから給与・残高・カード・Zaimを更新。残高画面で現在の残高と今月の残りを順に保存します。詳細な計算仕様は以下を参照。';for(const li of guide.querySelectorAll('li')){if(li.textContent.includes('設定 → 財務方針・残高基準'))li.textContent='残高更新画面の②で確認日・今月の残りを登録して保存。'}for(const a of guide.querySelectorAll('.guide-note'))if(a.textContent.includes('設定の「財務方針・残高基準」'))a.textContent='残高保存後は同じ画面の②で確認日と残額を保存してください。'}
   d.addEventListener('click',e=>{const b=e.target.closest('[data-simple-go]');if(!b)return;const dest=b.dataset.simpleGo;if(dest==='income'){incomeMonth=incomeMonth||dateMonth();home();q('simpleIncome').scrollIntoView({behavior:'smooth',block:'start'});return}goto(dest)});
  }
