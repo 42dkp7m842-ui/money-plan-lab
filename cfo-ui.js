@@ -65,12 +65,49 @@
   q('cfoConfirm').checked=false;
   q('cfoBalanceSource').textContent='現在の登録残高 '+fmt(CFO.balance(state).cash)+' ／ 確保済み貯金（現預金内） '+yen(CFO.balance(state).secured)+'。基準日は当日の入出金を反映済みの残高として登録してください。';
  }
+ 
+ function scholarshipMonths(from,to){
+  const valid=v=>/^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(v);
+  if(!valid(from)||!valid(to)||from>to)return [];
+  const [y,m]=from.split('-').map(Number),[ey,em]=to.split('-').map(Number),n=(ey-y)*12+em-m+1;
+  if(n>120)return [];
+  return Array.from({length:n},(_,i)=>{const t=y*12+m-1+i;return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')});
+ }
+ function scholarshipPlanUpdate(plans,months,amount,remove){
+  const next=plans.map(x=>({...x}));
+  for(const month of months){const i=next.findIndex(x=>x.month===month);
+   if(remove){if(i>=0){delete next[i].scholarshipPayment;if(Object.keys(next[i]).length===1)next.splice(i,1)}}
+   else if(i>=0)next[i].scholarshipPayment=amount;else next.push({month,scholarshipPayment:amount});
+  }return next;
+ }
+ let scholarshipDraft=null;
+ function scholarshipPanel(){
+  const normal=Number(state.settings.scholarship)||0,plans=(state.monthlyPlans||[]).filter(x=>CFO.known(x.scholarshipPayment)).slice().sort((a,b)=>a.month.localeCompare(b.month));
+  const groups=[];for(const item of plans){const last=groups.at(-1);if(last&&last.amount===Number(item.scholarshipPayment)&&scholarshipMonths(last.to,item.month).length===2)last.to=item.month;else groups.push({from:item.month,to:item.month,amount:Number(item.scholarshipPayment)})}
+  const start=CFO.day(new Date(new Date().getFullYear(),new Date().getMonth()+1,1)).slice(0,7),end=CFO.day(new Date(new Date().getFullYear(),new Date().getMonth()+12,1)).slice(0,7),draft=scholarshipDraft||{from:start,to:end,amount:normal};
+  return section('Debt Management / 奨学金返済計画',row('通常の月額返済',yen(normal))+'<p class="note">減額返還・猶予など、期間限定の返済額を登録。期間外は通常返済額を使います。</p><form id="scholarshipPeriodForm"><div class="input-grid"><label class="field">開始月<input id="scholarshipFrom" type="month" required value="'+esc(draft.from)+'"></label><label class="field">終了月（含む）<input id="scholarshipTo" type="month" required value="'+esc(draft.to)+'"></label><label class="field">期間中の月額（円）<input id="scholarshipAmount" type="number" inputmode="numeric" required min="0" max="100000000" step="1" value="'+esc(String(draft.amount))+'"></label></div><div class="form-actions"><button class="btn teal" type="submit">期間を保存</button><button class="btn alt" type="button" id="scholarshipReset">指定期間を通常額に戻す</button></div></form><p class="hint">重なる期間は指定月の返済額だけ更新。他の月別給与・予算は維持します。実際の残元本や取込明細は変更しません。</p>'+ (groups.length?'<h3>登録済みの変更期間</h3>'+groups.map((g,i)=>'<div class="list-row"><div class="ai-split"><div><strong>'+esc(g.from)+' ～ '+esc(g.to)+'</strong><small>'+yen(g.amount)+' / 月</small></div><button class="btn alt" type="button" data-sch-edit="'+i+'">編集</button></div></div>').join(''):'<p class="note">変更期間は未登録です。</p>')+'<button class="btn alt" type="button" data-cfo-go="settings">通常返済額の設定</button>');
+ }
+ function bindScholarship(){
+  const form=q('scholarshipPeriodForm');if(!form)return;
+  const from=q('scholarshipFrom'),to=q('scholarshipTo'),amount=q('scholarshipAmount');
+  function write(remove){const months=scholarshipMonths(from.value,to.value),n=Number(amount.value);if(!months.length||!remove&&(!CFO.known(amount.value)||n>100000000))return notice('期間（最大120か月）と月額を確認してください');
+   if(!confirm(months[0]+' ～ '+months.at(-1)+' の奨学金を'+(remove?'通常額に戻しますか？':yen(n)+'/月に変更しますか？')))return;
+   const plans=scholarshipPlanUpdate(state.monthlyPlans||[],months,n,remove);
+   try{localStorage.setItem(KEY,JSON.stringify({...state,monthlyPlans:plans}))}catch(e){return notice('保存できませんでした。空き容量を確認してください')}
+   state.monthlyPlans=plans;scholarshipDraft={from:from.value,to:to.value,amount:remove?Number(state.settings.scholarship)||0:n};renderAll();notice(remove?'通常返済額に戻しました':'奨学金の返済計画を保存しました');
+  }
+  form.onsubmit=e=>{e.preventDefault();write(false)};q('scholarshipReset').onclick=()=>write(true);
+  const plans=(state.monthlyPlans||[]).filter(x=>CFO.known(x.scholarshipPayment)).slice().sort((a,b)=>a.month.localeCompare(b.month)),groups=[];
+  for(const item of plans){const last=groups.at(-1);if(last&&last.amount===Number(item.scholarshipPayment)&&scholarshipMonths(last.to,item.month).length===2)last.to=item.month;else groups.push({from:item.month,to:item.month,amount:Number(item.scholarshipPayment)})}
+  document.querySelectorAll('[data-sch-edit]').forEach(btn=>btn.onclick=()=>{const g=groups[Number(btn.dataset.schEdit)];if(g){from.value=g.from;to.value=g.to;amount.value=g.amount;from.focus()}});
+ }
  function strategy(){
   const m=model(),pol=p(),s=state.settings,month=dateMonth(),plan=state.monthlyPlans.find(x=>x.month===month)||{},income=Number(plan.income??s.salary)||0;
-  const spending=Number(plan.cashLiving??s.cashLiving)||0,card=Number(pol.futureCard)||0,debt=Math.min(Number(s.debt)||0,Number(plan.debtPayment??s.debtPay)||0),sch=Number(s.scholarship)||0,saving=Number(plan.savingTarget??s.saving)||0;
+  const spending=Number(plan.cashLiving??s.cashLiving)||0,card=Number(pol.futureCard)||0,debt=Math.min(Number(s.debt)||0,Number(plan.debtPayment??s.debtPay)||0),sch=Number(plan.scholarshipPayment??s.scholarship)||0,saving=Number(plan.savingTarget??s.saving)||0;
   const allocation=income-spending-card-debt-sch-saving;
   const goals=state.goals||[],allocated=goals.filter(g=>g.type==='savings'&&CFO.known(g.currentAmount)).reduce((a,g)=>a+Number(g.currentAmount),0);
-  q('cfoStrategy').innerHTML='<div class="cfo-kicker">STRATEGY</div><h1 class="cfo-title">Capital Strategy <span class="cfo-jp">資金戦略</span></h1>'+section('標準月の資金配分（参考）',row('給与・通常収入',yen(income))+row('カード引落（見積総額）',CFO.known(pol.futureCard)?yen(card):'未設定')+row('カード外の生活支出',yen(spending))+row('奨学金・借入返済',yen(sch+debt))+row('貯金目標',yen(saving))+row('未配分（参考）',CFO.known(pol.futureCard)?fmt(allocation):'未確認')+'<p class="hint">月の資金配分は標準月の目安。臨時支出・確定カード請求は下の予測で確認。</p>'+btn('balance','資金繰りの条件を変更'))+section('目的別の貯金確保',row('実際の貯金残高',yen(s.savingsBalance))+row('目標別の登録確保額',yen(allocated))+(allocated>Number(s.savingsBalance)?'<p class="cfo-alert">登録確保額が実際の貯金残高を超えています。</p>':'<p class="hint">未配分の貯金 '+yen(Math.max(0,Number(s.savingsBalance)-allocated))+'。各目標の確保額を明示し、貯金残高を重複して割り当てません。</p>')+goals.map((g,i)=>g.type==='savings'?'<label class="field">'+esc(g.title)+' / 目標 '+yen(g.targetAmount)+'<input data-cfo-goal="'+i+'" type="number" min="0" step="1" value="'+esc(value(g.currentAmount))+'" placeholder="未配分"></label>':'').join('')+(goals.some(g=>g.type==='savings')?'<button class="btn teal" id="cfoSaveGoals">確保額を保存</button>':'<p class="hint">下の目標追加から登録してください。</p>'))+section('36か月の資金見通し',FinancialViz.markup({kind:'strategy',rows:m.rows,reserve:CFO.known(pol.reserve)&&Number.isFinite(m.reserve)?m.reserve:null,reference:!!m.reasons.length})+'<p class="hint">確保済み貯金を差し引いた自由残高の予測。借入利息・未知の支出は含みません。</p>');
+  q('cfoStrategy').innerHTML='<div class="cfo-kicker">STRATEGY</div><h1 class="cfo-title">Capital Strategy <span class="cfo-jp">資金戦略</span></h1>'+section('標準月の資金配分（参考）',row('給与・通常収入',yen(income))+row('カード引落（見積総額）',CFO.known(pol.futureCard)?yen(card):'未設定')+row('カード外の生活支出',yen(spending))+row('奨学金返済',yen(sch))+row('借入返済',yen(debt))+row('貯金目標',yen(saving))+row('未配分（参考）',CFO.known(pol.futureCard)?fmt(allocation):'未確認')+'<p class="hint">月の資金配分は標準月の目安。臨時支出・確定カード請求は下の予測で確認。</p>'+btn('balance','資金繰りの条件を変更'))+scholarshipPanel()+section('目的別の貯金確保',row('実際の貯金残高',yen(s.savingsBalance))+row('目標別の登録確保額',yen(allocated))+(allocated>Number(s.savingsBalance)?'<p class="cfo-alert">登録確保額が実際の貯金残高を超えています。</p>':'<p class="hint">未配分の貯金 '+yen(Math.max(0,Number(s.savingsBalance)-allocated))+'。各目標の確保額を明示し、貯金残高を重複して割り当てません。</p>')+goals.map((g,i)=>g.type==='savings'?'<label class="field">'+esc(g.title)+' / 目標 '+yen(g.targetAmount)+'<input data-cfo-goal="'+i+'" type="number" min="0" step="1" value="'+esc(value(g.currentAmount))+'" placeholder="未配分"></label>':'').join('')+(goals.some(g=>g.type==='savings')?'<button class="btn teal" id="cfoSaveGoals">確保額を保存</button>':'<p class="hint">下の目標追加から登録してください。</p>'))+section('36か月の資金見通し',FinancialViz.markup({kind:'strategy',rows:m.rows,reserve:CFO.known(pol.reserve)&&Number.isFinite(m.reserve)?m.reserve:null,reference:!!m.reasons.length})+'<p class="hint">確保済み貯金を差し引いた自由残高の予測。借入利息・未知の支出は含みません。</p>');
+  bindScholarship();
   let legacy;try{legacy=JSON.parse(localStorage.getItem('money-life-scenarios-v1')||'null')}catch{}
   const old=legacy&&Object.entries(legacy).filter(([k,v])=>v&&typeof v==='object'&&!Array.isArray(v)&&CFO.known(v.cost));
   if(old?.length)q('cfoStrategy').innerHTML+='<details class="section"><summary>以前保存した目標試算（参考）</summary>'+old.map(([k,v])=>'<div class="list-row"><strong>'+esc(k)+'</strong><p class="hint">必要額 '+yen(v.cost)+' ／ 確保額 '+(CFO.known(v.secured)?yen(v.secured):'未設定')+' ／ 追加月額 '+(CFO.known(v.living)?yen(v.living):'未設定')+'</p></div>').join('')+'</details>';
