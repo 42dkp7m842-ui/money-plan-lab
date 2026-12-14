@@ -38,7 +38,7 @@ const CFO=(()=>{
    const dues=cards.filter(c=>validDate(c.due)&&c.due.slice(0,7)===m);
    for(const c of dues)add(c.due,'登録カード請求 '+String(c.month||''),-Math.max(0,num(c.amount)),'card',0,c.status!=='confirmed');
    if(!dues.length)add(monthDay(m,p.cardDay||27),'未登録カード請求（推定）',-Math.max(0,num(p.futureCard)),'card',0,true);
-   add(monthDay(m,x.scholarshipDay||27),'奨学金',-Math.max(0,num(x.scholarship)),'scholarship',0,true);
+   add(monthDay(m,x.scholarshipDay||27),'奨学金',-monthly('scholarshipPayment',x.scholarship),'scholarship',0,true);
    const repayDate=monthDay(m,x.debtDay||27),repay=Math.min(debt,monthly('debtPayment',x.debtPay));
    if(repayDate>base){add(repayDate,'借入返済（元本のみ仮定）',-repay,'debt',0,true);debt-=repay}
    add(i===0?shift(base,1):monthDay(m,1),'カード外生活費（先に確保）',-(i===0?Math.max(0,num(p.cashRemaining)):monthly('cashLiving',x.cashLiving)),'cashLiving',0,true);
