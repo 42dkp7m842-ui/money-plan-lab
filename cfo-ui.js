@@ -12,6 +12,27 @@
  function liquidityForecast(m){
   return FinancialViz.markup({kind:'liquidity',rows:m.near||[],reserve:CFO.known(p().reserve)&&Number.isFinite(m.reserve)?m.reserve:null,reference:!!m.reasons.length});
  }
+ let incomeMonth='';
+ function incomePanel(){
+  const m=incomeMonth||dateMonth(), plans=state.monthlyPlans||[], plan=plans.find(x=>x.month===m)||{}, has=plan.income!=null, normal=Number(state.settings.salary)||0;
+  return section('月別の手取り収入','<form id="cfoMonthlyIncomeForm"><div class="input-grid"><label class="field">対象月<input id="cfoIncomeMonth" type="month" required value="'+esc(m)+'"></label><label class="field">手取り給与（円）<input id="cfoMonthlyIncome" type="number" inputmode="numeric" min="0" max="100000000" step="1" required value="'+esc(has?String(plan.income):String(normal))+'"></label></div><p class="note">'+(has?'月別登録済み：'+yen(plan.income)+' ／ 通常給与との差 '+fmt(Number(plan.income)-normal):'未登録：通常給与 '+yen(normal)+' を試算に使用')+'</p><div class="form-actions"><button class="btn" type="submit">この月の給与を保存</button><button class="btn alt" id="cfoIncomeReset" type="button" '+(has?'':'disabled')+'>通常給与に戻す</button></div></form><p class="hint">残業代・手当を含む実際の振込額（入金前は見込額）を入力。臨時収入は別枠なので二重登録しないでください。月別給与は資金繰り予測に反映し、登録済みの口座残高・Zaim明細は変更しません。入金後は残高も更新してください。</p>'+ (plans.some(x=>x.income!=null)?'<details><summary>登録済みの月別給与</summary>'+plans.filter(x=>x.income!=null).slice().sort((a,b)=>b.month.localeCompare(a.month)).map(x=>row(x.month,yen(x.income))).join('')+'</details>':''));
+ }
+ function bindIncomePanel(){
+  const field=q('cfoIncomeMonth'), amount=q('cfoMonthlyIncome');
+  if(!field||!amount)return;
+  field.onchange=()=>{if(/^\\d{4}-(0[1-9]|1[0-2])$/.test(field.value)){incomeMonth=field.value;home()}};
+  function write(remove){
+   const month=field.value, n=Number(amount.value);
+   if(!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)||(!remove&&(amount.value.trim()===''||!Number.isSafeInteger(n)||n<0||n>100000000)))return notice('対象月と0以上の整数の手取り額を確認してください');
+   const plans=(state.monthlyPlans||[]).slice(), idx=plans.findIndex(x=>x.month===month);
+   if(remove){if(idx>=0){const item={...plans[idx]};delete item.income;if(Object.keys(item).length===1)plans.splice(idx,1);else plans[idx]=item}}
+   else if(idx>=0)plans[idx]={...plans[idx],income:n};else plans.push({month,income:n});
+   try{localStorage.setItem(KEY,JSON.stringify({...state,monthlyPlans:plans}))}catch(e){return notice('保存できませんでした。空き容量を確認してください')}
+   state.monthlyPlans=plans;incomeMonth=month;renderAll();notice(remove?'通常給与に戻しました':'月別の手取り給与を保存しました');
+  }
+  q('cfoMonthlyIncomeForm').onsubmit=e=>{e.preventDefault();write(false)};
+  q('cfoIncomeReset').onclick=()=>{if(confirm('この月の給与だけを通常給与に戻しますか？'))write(true)};
+ }
  function home(){
   const m=model(),b=balancePosition(state,now()),alerts=[...m.reasons];
   if(!m.cardKnown)alerts.push('今月の新規カード利用額・予算を更新');
@@ -21,7 +42,8 @@
   if(m.lowest&&m.lowest.low<m.reserve)alerts.unshift(m.lowest.date+'：最低確保資金に '+yen(m.reserve-m.lowest.low)+' 不足する見込み');
   if(m.cardRemaining!==null&&m.cardRemaining<0)alerts.unshift('新規カード利用予算を '+yen(-m.cardRemaining)+' 超過');
   const next=m.near?.flatMap(d=>d.events).filter(e=>e.delta!==0).slice(0,4)||[];
-  q('cfoHome').innerHTML='<div class="cfo-kicker">財務概況 / '+dateMonth()+'</div><h1 class="cfo-title">Financial Overview</h1><div class="cfo-hero"><small>AVAILABLE TO SPEND / 資金繰り上の追加支出余力</small><div class="cfo-big">'+fmt(m.available)+'</div><p>'+ (m.available==null?'必要な前提を確認してください。': '今後60日間・貯金確保後・最低確保資金控除後の試算')+'</p>'+row('カード購入の追加上限',fmt(m.cardAvailable))+'</div><div class="cfo-grid">'+metric('登録現預金（生活口座）',fmt(b.cash),'残高基準 '+(p().asOf||'未確認'))+metric('純資産（登録分）',fmt(b.net),b.bs.studentPrincipal==null?'奨学金元本未登録':'登録資産・負債から算出')+metric('次回カード請求',b.nextDate?yen(b.nextAmount):'未登録',b.nextDate||'')+metric('60日間の最低自由残高',m.reasons.length?'未確認':fmt(m.lowest?.low),'貯金確保後')+'</div>'+'<section class="section cfo-panel liq-panel"><h2>Liquidity Forecast <span>資金繰り予測</span></h2>'+liquidityForecast(m)+'<p class="hint">予測値。最低自由残高は同日の支払・貯金確保を先に評価しています。'+(m.reasons.length?' 前提未確認のため参考表示。':'')+'</p></section>'+section('CFO Briefing',alerts.length?alerts.slice(0,3).map(a=>'<div class="cfo-alert">'+esc(a)+'</div>').join('')+'<div class="form-actions">'+btn('settings','財務方針・残高確認')+btn('cards','カード更新')+btn('review','週次確認')+'</div>':'<p class="note">登録済み前提の範囲で、直近の追加確認事項はありません。</p>')+section('Upcoming / 次の入出金',next.length?next.map(e=>row(e.date.slice(5)+' '+e.label+(e.estimated?'（推定）':''),(e.delta>0?'+':'')+fmt(e.delta))).join(''):'<p class="note">予測予定なし、または基準日未確認。</p>')+'<div class="form-actions">'+btn('balance','残高更新')+btn('zaim','Zaim取込')+btn('review','週次レビュー')+'</div>';
+  q('cfoHome').innerHTML='<div class="cfo-kicker">財務概況 / '+dateMonth()+'</div><h1 class="cfo-title">Financial Overview</h1><div class="cfo-hero"><small>AVAILABLE TO SPEND / 資金繰り上の追加支出余力</small><div class="cfo-big">'+fmt(m.available)+'</div><p>'+ (m.available==null?'必要な前提を確認してください。': '今後60日間・貯金確保後・最低確保資金控除後の試算')+'</p>'+row('カード購入の追加上限',fmt(m.cardAvailable))+'</div><div class="cfo-grid">'+metric('登録現預金（生活口座）',fmt(b.cash),'残高基準 '+(p().asOf||'未確認'))+metric('純資産（登録分）',fmt(b.net),b.bs.studentPrincipal==null?'奨学金元本未登録':'登録資産・負債から算出')+metric('次回カード請求',b.nextDate?yen(b.nextAmount):'未登録',b.nextDate||'')+metric('60日間の最低自由残高',m.reasons.length?'未確認':fmt(m.lowest?.low),'貯金確保後')+'</div>'+'<section class="section cfo-panel liq-panel"><h2>Liquidity Forecast <span>資金繰り予測</span></h2>'+liquidityForecast(m)+'<p class="hint">予測値。最低自由残高は同日の支払・貯金確保を先に評価しています。'+(m.reasons.length?' 前提未確認のため参考表示。':'')+'</p></section>'+incomePanel()+section('CFO Briefing',alerts.length?alerts.slice(0,3).map(a=>'<div class="cfo-alert">'+esc(a)+'</div>').join('')+'<div class="form-actions">'+btn('settings','財務方針・残高確認')+btn('cards','カード更新')+btn('review','週次確認')+'</div>':'<p class="note">登録済み前提の範囲で、直近の追加確認事項はありません。</p>')+section('Upcoming / 次の入出金',next.length?next.map(e=>row(e.date.slice(5)+' '+e.label+(e.estimated?'（推定）':''),(e.delta>0?'+':'')+fmt(e.delta))).join(''):'<p class="note">予測予定なし、または基準日未確認。</p>')+'<div class="form-actions">'+btn('balance','残高更新')+btn('zaim','Zaim取込')+btn('review','週次レビュー')+'</div>';
+  bindIncomePanel();
  }
  function control(){
   const m=model(),pol=p(),plan=state.monthlyPlans.find(x=>x.month===dateMonth())||{},limit=plan.cardBudget??pol.cardLimit, used=m.cardKnown?Number(pol.cardUsed):null;
