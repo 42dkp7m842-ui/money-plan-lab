@@ -174,7 +174,7 @@ html[data-palette=dark]{--bg:#25292a;--paper:#303536;--ink:#f0f1ec;--muted:#b6bf
   fold(q('cfoScenarioCalc').closest('.section'),'収入減少・家賃増加のシミュレーション');
   const importEl=q('cfoAiImport');if(importEl)fold(importEl,'ChatGPTの計画を取り込む');
   const reviewLink=d.createElement('div');reviewLink.className='section';reviewLink.innerHTML='<h2>定期チェック</h2><button type="button" class="btn alt" data-simple-go="review">週次・月次の確認 ›</button>';settings.append(reviewLink);
-  const guide=q('guide');if(guide){const guideIntro=guide.querySelector('.guide-intro');if(guideIntro)guideIntro.textContent='ホームから給与・残高・カード・Zaimを更新。残高画面で現在の残高と今月の残りを順に保存します。詳細な計算仕様は以下を参照。';for(const li of guide.querySelectorAll('li')){if(li.textContent.includes('設定 → 財務方針・残高基準'))li.textContent='残高更新画面の02で確認日・今月の残りを登録して保存。'}for(const a of guide.querySelectorAll('.guide-note'))if(a.textContent.includes('設定の「財務方針・残高基準」'))a.textContent='残高保存後は同じ画面の02で確認日と残額を保存してください。'}
+  // The user guide is maintained directly in index.html.
   d.addEventListener('click',e=>{const b=e.target.closest('[data-simple-go]');if(!b)return;const dest=b.dataset.simpleGo;if(dest==='income'){incomeMonth=incomeMonth||dateMonth();home();q('simpleIncome').scrollIntoView({behavior:'smooth',block:'start'});return}goto(dest)});
  }
 
