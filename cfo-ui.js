@@ -20,10 +20,10 @@
  function bindIncomePanel(){
   const field=q('cfoIncomeMonth'), amount=q('cfoMonthlyIncome');
   if(!field||!amount)return;
-  field.onchange=()=>{if(/^\\d{4}-(0[1-9]|1[0-2])$/.test(field.value)){incomeMonth=field.value;home()}};
+  field.onchange=()=>{if(/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(field.value)){incomeMonth=field.value;home()}};
   function write(remove){
    const month=field.value, n=Number(amount.value);
-   if(!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)||(!remove&&(amount.value.trim()===''||!Number.isSafeInteger(n)||n<0||n>100000000)))return notice('対象月と0以上の整数の手取り額を確認してください');
+   if(!/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(month)||(!remove&&(amount.value.trim()===''||!Number.isSafeInteger(n)||n<0||n>100000000)))return notice('対象月と0以上の整数の手取り額を確認してください');
    const plans=(state.monthlyPlans||[]).slice(), idx=plans.findIndex(x=>x.month===month);
    if(remove){if(idx>=0){const item={...plans[idx]};delete item.income;if(Object.keys(item).length===1)plans.splice(idx,1);else plans[idx]=item}}
    else if(idx>=0)plans[idx]={...plans[idx],income:n};else plans.push({month,income:n});
