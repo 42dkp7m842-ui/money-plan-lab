@@ -13,7 +13,7 @@
         (r) =>
           Array.isArray(r) &&
           r.length === 3 &&
-          r.every((x) => typeof x === "string" || typeof x === "number"),
+          r.every((x,i) => typeof x === "string" || typeof x === "number" || (i===2 && x===null)),
       )
     )
       throw Error("形式が不正です");
@@ -21,12 +21,24 @@
   }
   function draw(v) {
     output.replaceChildren();
+    const policy = "ルートA｜監査法人 → デロイト トーマツ税理士法人（グループ内異動） → 独立系税理士法人 → 独立";
     if (!v) {
-      output.textContent = "連携データは未登録です。";
+      output.textContent = policy + "（詳細の連携データは未登録です）";
       return;
     }
+    const summary = document.createElement("p");
+    summary.textContent = policy;
+    output.append(summary);
+    if (Array.isArray(v?.taxRoute)) {
+      for (const entry of v.taxRoute) {
+        if(!Array.isArray(entry) || entry.length!==2 || !entry.every(x=>typeof x==="string"))continue;
+        const stage=document.createElement("p");
+        stage.textContent=entry.join(" · ");
+        output.append(stage);
+      }
+    }
     for (const line of v.items.map(
-      (r) => r[0] + " · " + r[1] + " · " + r[2] + "万円",
+      (r) => r[0] + " · " + r[1] + " · " + (r[2]==null || r[2]==="" ? "金額未設定" : r[2] + "万円"),
     )) {
       let p = document.createElement("p");
       p.textContent = line;
