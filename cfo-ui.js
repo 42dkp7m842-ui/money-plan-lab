@@ -9,9 +9,6 @@
  const section=(title,body)=>'<section class="section cfo-panel"><h2>'+title+'</h2>'+body+'</section>';
  const input=(id,label,type='number',min=0)=>'<label class="field">'+label+'<input id="'+id+'" type="'+type+'" '+(type==='number'?'min="'+min+'" step="1" max="100000000"':'')+'></label>';
  const dateMonth=()=>now().slice(0,7);
- function liquidityForecast(m){
-  return FinancialViz.markup({kind:'liquidity',rows:m.near||[],reserve:CFO.known(p().reserve)&&Number.isFinite(m.reserve)?m.reserve:null,reference:!!m.reasons.length});
- }
  let incomeMonth='';
  function incomePanel(){
   const m=incomeMonth||dateMonth(), plans=state.monthlyPlans||[], plan=plans.find(x=>x.month===m)||{}, has=plan.income!=null, normal=Number(state.settings.salary)||0;
@@ -28,44 +25,21 @@
    if(remove){if(idx>=0){const item={...plans[idx]};delete item.income;if(Object.keys(item).length===1)plans.splice(idx,1);else plans[idx]=item}}
    else if(idx>=0)plans[idx]={...plans[idx],income:n};else plans.push({month,income:n});
    try{localStorage.setItem(KEY,JSON.stringify({...state,monthlyPlans:plans}))}catch(e){return notice('保存できませんでした。空き容量を確認してください')}
-   state.monthlyPlans=plans;incomeMonth=month;renderAll();notice(remove?'通常給与に戻しました':'月別の手取り給与を保存しました');
+   state.monthlyPlans=plans;incomeMonth='';renderAll();notice(remove?'通常給与に戻しました':'月別の手取り給与を保存しました');
   }
   q('cfoMonthlyIncomeForm').onsubmit=e=>{e.preventDefault();write(false)};
   q('cfoIncomeReset').onclick=()=>{if(confirm('この月の給与だけを通常給与に戻しますか？'))write(true)};
  }
  function home(){
-  const m=model(), b=balancePosition(state,now()), pol=p(), plan=(state.monthlyPlans||[]).find(x=>x.month===dateMonth())||{}, income=plan.income??state.settings.salary;
-  const next=m.near?.flatMap(d=>d.events).filter(e=>e.delta!==0).slice(0,4)||[];
-  const alerts=[...m.reasons];
-  if(!m.cardKnown)alerts.push('今月の新規カード利用額・予算を更新');
-  const newest=(state.transactions||[]).map(t=>String(t.importedAt||'').slice(0,10)).filter(CFO.validDate).sort().at(-1);
-  if(!newest||newest<CFO.shift(now(),-7))alerts.push('Zaim CSVの最新取込日を確認');
-  if(!pol.lastWeekly||pol.lastWeekly<CFO.shift(now(),-7))alerts.push('週次財務レビューを実施');
-  if(m.lowest&&m.lowest.low<m.reserve)alerts.unshift(m.lowest.date+'：必要な予備資金に '+yen(m.reserve-m.lowest.low)+' 不足する見込み');
-  if(m.cardRemaining!==null&&m.cardRemaining<0)alerts.unshift('カード利用予算を '+yen(-m.cardRemaining)+' 超過');
-  const action=(n,id,title,sub)=>'<button type="button" class="simple-action" data-simple-go="'+id+'"><span class="simple-num">'+n+'</span><span><strong>'+title+'</strong><small>'+sub+'</small></span><span aria-hidden="true">›</span></button>';
-  const goals=(state.goals||[]).filter(g=>g.type==='savings'&&Number(g.targetAmount)>0);
-  const progress=goals.length?goals.slice(0,3).map(g=>{const current=Number(g.currentAmount)||0,target=Number(g.targetAmount),pct=Math.max(0,Math.min(100,current/target*100));return '<div class="simple-goal">'+row(g.title,yen(current)+' / '+yen(target))+'<progress max="100" value="'+pct+'"></progress><small>'+Math.round(pct)+'%・目標に配分済みの金額</small></div>'}).join(''):'<p class="note">資金目標は「資金戦略」から登録できます。</p>';
-  q('cfoHome').innerHTML='<div class="cfo-kicker">'+dateMonth()+' / CFO DASHBOARD</div><h1 class="cfo-title">Financial Overview <span class="cfo-jp">財務概況</span></h1><div class="cfo-hero"><small>AVAILABLE TO SPEND / 追加支出余力</small><div class="cfo-big">'+fmt(m.available)+'</div><p>'+(m.available==null?'残高と資金繰りの前提を確認してください。':'60日間の支払・貯金確保・最低確保資金を反映した試算')+'</p>'+row('カード購入の追加上限',fmt(m.cardAvailable))+'</div><div class="cfo-grid cfo-key-grid">'+metric('現預金（生活口座）',fmt(b.cash),pol.asOf?'残高基準 '+pol.asOf:'基準日未確認')+metric('純資産 / Net worth',fmt(b.net),b.bs.studentPrincipal==null?'奨学金元本未登録':'登録資産 − 登録負債')+metric('60日間の最低自由残高',m.reasons.length?'未確認':fmt(m.lowest?.low),'貯金確保後')+metric('次回カード引落',b.nextDate?yen(b.nextAmount):'未登録',b.nextDate||'')+'</div>'+section('CFO Briefing / 優先確認事項',alerts.length?alerts.slice(0,4).map(a=>'<div class="cfo-alert">'+esc(a)+'</div>').join('')+(alerts.length>4?'<details class="strategy-sub"><summary>その他の確認事項 '+(alerts.length-4)+'件</summary>'+alerts.slice(4).map(a=>'<div class="cfo-alert">'+esc(a)+'</div>').join('')+'</details>':'')+'<div class="form-actions">'+btn('balance','財務方針・残高確認')+btn('review','週次レビュー')+'</div>':'<p class="note">登録済みの前提では直近の追加確認事項はありません。</p>')+section('Quick Actions / データ更新','<div class="simple-actions">'+action('01','income','給与を登録','今月 '+fmt(income))+action('02','balance','残高を更新','現預金・負債')+action('03','cards','カードを更新','利用額・請求予定')+action('04','zaim','Zaim取込','収支の実績')+'</div>')+'<div id="simpleIncome" hidden>'+incomePanel()+'</div><section class="section cfo-panel liq-panel"><h2>Liquidity Forecast <span>資金繰り予測・60日</span></h2>'+liquidityForecast(m)+'<p class="hint">同日の支払・貯金確保を入金より先に評価。'+(m.reasons.length?' 前提未確認のため参考表示。':'')+'</p></section>'+section('Capital Allocation / 資金配分・目標',row('登録貯金残高',yen(state.settings.savingsBalance))+progress+btn('ai','資金戦略を見る'))+section('Upcoming / 次の入出金',next.length?next.map(e=>row(e.date.slice(5)+' '+e.label+(e.estimated?'（推定）':''),(e.delta>0?'+':'')+fmt(e.delta))).join(''):'<p class="note">残高基準日と支払予定を登録してください。</p>')+'<div class="form-actions">'+btn('analysis','財務諸表を見る')+btn('review','週次・月次レビュー')+'</div>';
-  if(incomeMonth)q('simpleIncome').hidden=false;
+  Office.home(state,now(),readFuture(),incomePanel(),!!incomeMonth);
   bindIncomePanel();
  }
  function control(){
   const m=model(),pol=p(),plan=state.monthlyPlans.find(x=>x.month===dateMonth())||{},limit=plan.cardBudget??pol.cardLimit, used=m.cardKnown?Number(pol.cardUsed):null,b=balancePosition(state,now()),oldEdit=q('cardUsageEdit'),editOpen=oldEdit?oldEdit.open:!m.cardKnown;
   q('cfoControlSummary').innerHTML='<div class="cfo-kicker">CONTROL</div><h1 class="cfo-title">Spending Control <span class="cfo-jp">支出管理</span></h1><div class="section"><h2>新規カード利用予算</h2><div class="cfo-big">'+fmt(used)+'</div>'+ (m.cardKnown?'<progress max="'+Math.max(1,Number(limit))+'" value="'+Math.min(Math.max(1,Number(limit)),used)+'"></progress>':'')+row('今月の設定上限',CFO.known(limit)?yen(limit):'未設定')+row('予算残額',fmt(m.cardRemaining))+row('次回カード引落',b.nextDate?yen(b.nextAmount)+' / '+b.nextDate:'未登録')+(m.cardRemaining!==null&&m.cardRemaining<0?'<p class="cfo-alert">新規カード利用予算を超過しています。</p>':'')+(!m.cardKnown?'<p class="cfo-alert">今月のカード利用額・確認日を更新してください。</p>':'')+'<p class="hint">新規利用額（未確定含む）と既存請求・分割支払いを区別します。月別計画のカード予算があれば優先します。</p><details id="cardUsageEdit" class="strategy-sub" '+(editOpen?'open':'')+'><summary>利用額・予算を更新</summary><form id="cfoCardForm"><div class="input-grid">'+input('cfoCardLimit','月間新規カード利用上限')+input('cfoCardUsed','今月の新規利用累計（未確定含む）')+input('cfoCardAsOf','確認日','date')+'</div><button class="btn teal">利用額を更新</button></form></details></div>';
-  q('cfoCardLimit').value=value(pol.cardLimit);q('cfoCardUsed').value=pol.cardMonth===dateMonth()?value(pol.cardUsed):'';q('cfoCardAsOf').value=pol.cardMonth===dateMonth()?value(pol.cardAsOf):now();
+  q('cfoCardLimit').value=value(pol.cardLimit??plan.cardBudget);q('cfoCardUsed').value=pol.cardMonth===dateMonth()?value(pol.cardUsed):'';q('cfoCardAsOf').value=pol.cardMonth===dateMonth()?value(pol.cardAsOf):now();
   q('cfoCardForm').onsubmit=e=>{e.preventDefault();const fields=['cfoCardLimit','cfoCardUsed'];if(!fields.every(id=>CFO.known(q(id).value))||!CFO.validDate(q('cfoCardAsOf').value)||q('cfoCardAsOf').value.slice(0,7)!==dateMonth()||q('cfoCardAsOf').value>now())return notice('今月の利用上限・累計・確認日を確認してください');state.settings.cfo={...p(),cardLimit:+q('cfoCardLimit').value,cardUsed:+q('cfoCardUsed').value,cardMonth:dateMonth(),cardAsOf:q('cfoCardAsOf').value};save();renderAll();notice('カード利用状況を更新しました')};
  }
- function policy(){
-  const pol=p();
-  for(const [id,key] of [['cfoAsOf','asOf'],['cfoReserve','reserve'],['cfoFutureCard','futureCard'],['cfoCardDay','cardDay'],['cfoCashRemaining','cashRemaining'],['cfoSavingRemaining','savingRemaining']])q(id).value=value(pol[key])||(key==='cardDay'?'27':'');
-  for(const [id,key] of [['cfoReserve','reserve'],['cfoFutureCard','futureCard'],['cfoCashRemaining','cashRemaining'],['cfoSavingRemaining','savingRemaining']])if(pol[key]===0)q(id).value='0';
-  if(!CFO.validDate(pol.asOf))q('cfoAsOf').value=now();
-  if(CFO.validDate(pol.asOf)&&pol.asOf.slice(0,7)!==dateMonth()){q('cfoCashRemaining').value='';q('cfoSavingRemaining').value=''}
-  q('cfoConfirm').checked=false;
-  q('cfoBalanceSource').textContent='現在の登録残高 '+fmt(CFO.balance(state).cash)+' ／ 確保済み貯金（現預金内） '+yen(CFO.balance(state).secured)+'。基準日は当日の入出金を反映済みの残高として登録してください。';
- }
- 
  function scholarshipMonths(from,to){
   const valid=v=>/^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(v);
   if(!valid(from)||!valid(to)||from>to)return [];
@@ -131,13 +105,13 @@
  function actual(){
   const month=q('analysisMonth').value||dateMonth(),tx=(state.transactions||[]).filter(t=>t.date?.startsWith(month)&&t.countable!==false&&!t.moveKind&&!cashMovement(t)),income=tx.filter(t=>t.type==='income').reduce((a,t)=>a+Number(t.amount||0),0),expenses=tx.filter(t=>t.type==='expense'),repay=expenses.filter(t=>/借入|奨学金|ローン|元本|返済/.test([t.category,t.detail,t.name].join(' '))),spend=expenses.filter(t=>!repay.includes(t)).reduce((a,t)=>a+Number(t.amount||0),0);
   const m=model(),b=balancePosition(state,now()),snaps=Object.values(p().snapshots||{}).filter(x=>x&&CFO.validDate(x.date)).sort((a,b)=>a.date.localeCompare(b.date)),last=snaps.at(-1);
-  q('cfoStatements').innerHTML='<div class="cfo-kicker">ANALYTICS</div><h1 class="cfo-title">Financial Statements <span class="cfo-jp">財務分析</span></h1>'+section('B/S / 貸借対照表',FinancialViz.balance(b)+(b.bs.studentPrincipal==null?'<p class="hint">奨学金の残元本が未登録です。実際の純資産とは異なります。</p>':'')+btn('balance','貸借対照表・残高更新'))+section('P/L / '+esc(month)+' 取込明細の収支',tx.length?row('取込収入',yen(income))+row('消費支出（分類上の概算）',yen(spend))+row('収支余剰（概算）',fmt(income-spend))+row('返済関連・要分類',yen(repay.reduce((a,t)=>a+Number(t.amount||0),0)))+'<p class="hint">CSV取込分のみ。返済関連明細は元本・利息内訳未確認のため別掲。貯蓄額・現金増減とは異なります。</p>':'<p class="note">選択月の明細未取得。</p>')+section('C/F / 実績と資金予測',snaps.length>=2?row('直近2回の実残高差',fmt(last.cash-snaps.at(-2).cash))+'<p class="hint">実残高の差額。入出金内訳の完全な照合は未実施。</p>':'<p class="note">実績の現金増減には2回以上の残高スナップショットが必要です。</p>'+row('60日間の予測最低自由残高',m.reasons.length?'未確認':fmt(m.lowest?.low)))+section('Net worth / 実績スナップショット',snaps.length?FinancialViz.markup({kind:'net',rows:snaps}):'<p class="note">過去の実残高は推定しません。月次レビューから記録を開始できます。</p>')+btn('review','月次レビュー');
+  q('cfoStatements').innerHTML=section('B/S / 貸借対照表',FinancialViz.balance(b)+(b.bs.studentPrincipal==null?'<p class="hint">奨学金の残元本が未登録です。実際の純資産とは異なります。</p>':'')+btn('balance','貸借対照表・残高更新'))+section('P/L / '+esc(month)+' 取込明細の収支',tx.length?row('取込収入',yen(income))+row('消費支出（分類上の概算）',yen(spend))+row('収支余剰（概算）',fmt(income-spend))+row('返済関連・要分類',yen(repay.reduce((a,t)=>a+Number(t.amount||0),0)))+'<p class="hint">CSV取込分のみ。返済関連明細は元本・利息内訳未確認のため別掲。貯蓄額・現金増減とは異なります。</p>':'<p class="note">選択月の明細未取得。</p>')+section('C/F / 実績と資金予測',(snaps.length>=2?row('直近2回の実残高差',fmt(last.cash-snaps.at(-2).cash))+'<p class="hint">実残高の差額。入出金内訳の完全な照合は未実施。</p>':'<p class="note">実績の現金増減には2回以上の残高スナップショットが必要です。</p>')+row('60日間の予測最低自由残高',m.reasons.length?'未確認':fmt(m.lowest?.low)))+section('Net worth / 実績スナップショット',snaps.length?FinancialViz.markup({kind:'net',rows:snaps}):'<p class="note">過去の実残高は推定しません。月次レビューから記録を開始できます。</p>')+btn('review','月次レビュー');
  }
  function review(){
   const pol=p(),m=model(),week=now(),checks=['Zaim CSVの取込範囲を確認','現預金・貯金・借入残高を確認','カード利用累計・請求予定を確認','予定支出と資金不足リスクを確認'];
   q('cfoReview').innerHTML='<div class="cfo-kicker">CFO REVIEW</div><h1 class="cfo-title">Weekly & Monthly Close <span class="cfo-jp">週次・月次決算</span></h1>'+section('週次レビュー',row('前回完了日',pol.lastWeekly||'未実施')+checks.map((v,i)=>'<label class="cfo-check"><input type="checkbox" data-cfo-check="'+i+'">'+esc(v)+'</label>').join('')+'<div class="form-actions">'+btn('zaim','CSV取込')+btn('balance','残高')+btn('cards','カード')+'</div><button class="btn teal" id="cfoWeekly">レビューを完了</button>')+section('残高スナップショット・月次決算',row('基準日',pol.asOf||'未設定')+'<p class="hint">確認済み残高を日付付きで記録。月末日を基準日として登録した記録は月次決算として扱います。日中の値は月末実績とみなしません。</p><button class="btn teal" id="cfoSnapshot">確認済み残高を記録</button>');
   q('cfoWeekly').onclick=()=>{if(![...document.querySelectorAll('[data-cfo-check]')].every(e=>e.checked))return notice('確認項目をすべてチェックしてください');state.settings.cfo={...p(),lastWeekly:week};save();renderAll();notice('週次レビューを記録しました')};
-  q('cfoSnapshot').onclick=()=>{if(!CFO.validDate(p().asOf)||p().balanceSignature!==CFO.signature(state)||p().asOf>now())return notice('財務方針で残高基準日を確認してください');const b=balancePosition(state,p().asOf),date=p().asOf,entry={date,cash:b.cash+b.savings,net:b.net,partial:b.bs.studentPrincipal==null||b.estimate};const snaps={...(p().snapshots||{})};if(snaps[date]&&!confirm('同日のスナップショットを更新しますか？'))return;snaps[date]=entry;state.settings.cfo={...p(),snapshots:snaps};save();renderAll();notice('残高を記録しました')};
+  q('cfoSnapshot').onclick=()=>{if(!CFO.validDate(p().asOf)||p().balanceSignature!==CFO.signature(state)||p().asOf>now())return notice('残高管理で資金予測を確認してください');const b=balancePosition(state,p().asOf),date=p().asOf,entry={date,cash:b.cash+b.savings,net:b.net,partial:b.bs.studentPrincipal==null||b.estimate};const snaps={...(p().snapshots||{})};if(snaps[date]&&!confirm('同日のスナップショットを更新しますか？'))return;snaps[date]=entry;state.settings.cfo={...p(),snapshots:snaps};save();renderAll();notice('残高を記録しました')};
  }
  function purchase(){
   const m=model(),date=q('cfoPurchaseDate').value,amount=q('cfoPurchaseAmount').value,method=q('cfoPurchaseMethod').value;
@@ -149,10 +123,8 @@
  function scenario(){
   const income=q('cfoIncomeReduction').value,extra=q('cfoExtraMonthly').value;if(!CFO.known(income)||!CFO.known(extra))return notice('試算金額を確認してください');
   const m=model(),s=model({incomeReduction:+income,extraMonthly:+extra});
-  q('cfoScenarioResult').textContent=!m.rows.length?'残高基準日を設定してください。':'12か月後の自由残高　標準 '+fmt(m.rows[11]?.free)+' ／ 変更案 '+fmt(s.rows[11]?.free)+'\n変更案の予測最低自由残高（12か月） '+fmt(Math.min(...s.rows.slice(0,12).map(r=>r.minFree)))+'\n試算のみ。現在の設定は変更しません。';
+  q('cfoScenarioResult').innerHTML=Office.compare(m,s);q('cfoScenarioResult').scrollIntoView({block:'nearest'});
  }
- q('cfoPolicyForm').onsubmit=e=>{e.preventDefault();const ids=['cfoReserve','cfoFutureCard','cfoCashRemaining','cfoSavingRemaining'],asOf=q('cfoAsOf').value,cardDay=Number(q('cfoCardDay').value);if(!ids.every(id=>CFO.known(q(id).value))||!CFO.validDate(asOf)||asOf>now()||cardDay<1||cardDay>31||!Number.isInteger(cardDay)||!q('cfoConfirm').checked)return notice('基準日・金額・前提確認を入力してください');state.settings.cfo={...p(),asOf,reserve:+q('cfoReserve').value,futureCard:+q('cfoFutureCard').value,cardDay,cashRemaining:+q('cfoCashRemaining').value,savingRemaining:+q('cfoSavingRemaining').value,balanceSignature:CFO.signature(state),assumptionsConfirmed:true};save();renderAll();notice('財務方針と残高基準を保存しました')};
- 
  function renderHold(){
   let h;try{h=JSON.parse(localStorage.getItem('money-plan-lab-hold-v1')||'null')}catch{}
   q('cfoHoldStatus').textContent=h&&Number.isFinite(h.until)?h.item+' / '+yen(h.price)+' ／ '+(Date.now()>=h.until?'48時間経過：再検討できます':'再検討 '+new Date(h.until).toLocaleString('ja-JP')):'保留中の購入候補はありません。';
@@ -170,6 +142,7 @@
 
  q('cfoGoalNew').onsubmit=e=>{e.preventDefault();const title=q('cfoGoalName').value.trim(),target=q('cfoGoalTarget').value,type=q('cfoGoalType').value,deadline=q('cfoGoalDeadline').value;if(!title||!CFO.known(target)||+target<=0||deadline&&!CFO.validDate(deadline))return notice('目標名・金額・期限を確認してください');state.goals.push({id:'goal-'+Date.now(),title,type,targetAmount:+target,deadline});save();e.target.reset();renderAll();notice('目標を登録しました')};
  q('cfoPurchaseCalc').onclick=purchase;q('cfoScenarioCalc').onclick=scenario;
+ for(const id of ['cfoIncomeReduction','cfoExtraMonthly'])q(id).addEventListener('input',()=>q('cfoScenarioResult').replaceChildren());
  q('cfoPurchaseDate').value=now();
  document.addEventListener('click',e=>{const b=e.target.closest('[data-cfo-go]');if(b)goto(b.dataset.cfoGo)});
  q('analysisMonth').addEventListener('change',actual);
@@ -199,35 +172,20 @@ html[data-palette=dark]{--bg:#25292a;--paper:#303536;--ink:#f0f1ec;--muted:#b6bf
   style.textContent+=`
 .app .strategy-sub>summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:14px;font-weight:650;color:var(--ink)}.app .strategy-sub{border-top:1px solid var(--line);margin-top:12px}.app .simple-fold>.section{margin:10px 0;box-shadow:none}.app .simple-fold>.section:last-child{margin-bottom:0}#analysis>.section:first-child{padding:12px 16px}#analysis>.section:first-child .field{margin:0}#cards .simple-fold summary,#analysis .simple-fold summary{line-height:1.5}#cards #cardList{max-height:420px;overflow:auto}#ai .strategy-overview+.strategy-intro{margin-bottom:10px}#ai .strategy-month-summary{margin-top:12px;border-top:1px solid var(--line)}
 `;
-  d.head.append(style);
+  d.head.insertBefore(style,d.querySelector('link[href*="cfo.css"]'));
   const text=(el,v)=>{if(el)el.textContent=v};
   const heading=el=>el?.querySelector('h2');
   function fold(el,title,open=false){if(!el||!el.parentNode)return;const f=d.createElement('details');f.className='section simple-fold';f.open=open;const summary=d.createElement('summary');summary.textContent=title;el.before(f);f.append(summary,el);el.classList.remove('section');return f}
-  const tabs=d.querySelectorAll('.tabs .tab');['ホーム','支出管理','財務分析','資金戦略'].forEach((v,i)=>text(tabs[i],v));
-  text(d.querySelector('.hero-subtitle'),'PRIVATE FINANCIAL OFFICE');
-  const settings=q('settings'), balance=q('balance'), cards=q('cards'), ai=q('ai');
-  const policyBox=q('cfoPolicyForm').closest('.section'), bsBox=q('bsForm').closest('.section'), career=q('career-bridge');
+  const settings=q('settings'), cards=q('cards'), ai=q('ai');
+  const career=q('career-bridge');
   if(career){career.querySelector('details').open=false;settings.append(career);career.style.margin='';career.style.padding=''}
-  text(heading(policyBox),'02 財務方針・残高基準');
-  const kicker=policyBox.querySelector('.cfo-kicker');if(kicker)kicker.textContent='FINANCIAL POLICY';
-  const bsHeading=heading(bsBox);text(bsHeading,'01 実残高の更新');
-  const bsHint=d.createElement('p');bsHint.className='note';bsHint.textContent='銀行・貯金・借入の実際の残高を入力。保存後、下の02で確認日と今月の残りを確認します。';bsHeading.after(bsHint);
-  const bsForm=q('bsForm'), advanced=bsForm.querySelectorAll('.input-grid')[2];fold(advanced,'詳細：口座の集計方法・奨学金・その他の資産負債',false);
-  const after=balance.querySelector('.back-link');after.after(bsBox,policyBox);
-  const labels={cfoAsOf:'残高を確認した日（当日分の入出金反映後）',cfoReserve:'使わず残しておきたい予備資金（円）',cfoFutureCard:'未登録月のカード引落見込額（円）',cfoCardDay:'カード引落日（毎月）',cfoCashRemaining:'今月、これから払う現金・口座支出（円）',cfoSavingRemaining:'今月、これから確保する貯金（円）'};
-  for(const [id,label] of Object.entries(labels)){const el=q(id);if(el?.parentElement?.firstChild?.nodeType===3)el.parentElement.firstChild.nodeValue=label}
-  const pf=q('cfoPolicyForm'), grid=pf.querySelector('.input-grid'), sub=d.createElement('div');sub.className='input-grid';
-  for(const id of ['cfoReserve','cfoFutureCard','cfoCardDay'])sub.append(q(id).parentElement);
-  grid.after(sub);fold(sub,'通常の設定：予備資金・カード引落見込み',!CFO.known(p().reserve)||!CFO.known(p().futureCard));
-  const todayBtn=d.createElement('button');todayBtn.type='button';todayBtn.className='btn alt';todayBtn.textContent='確認日を今日にする';todayBtn.onclick=()=>{q('cfoAsOf').value=now();q('cfoConfirm').checked=false};q('cfoAsOf').parentElement.append(todayBtn);
   d.addEventListener('invalid',e=>{for(let el=e.target.parentElement;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true},true);
-  const short=d.createElement('p');short.className='note';short.textContent='残高の日付と今月の残りだけ確認。支払済み・貯金済みの金額は含めません。通常の設定は変更があるときだけ開きます。';pf.prepend(short);
-  text(pf.querySelector('button[type=submit],button.btn'),'確認して資金繰りを更新');
-  const go=d.createElement('div');go.className='section';go.innerHTML='<h2>日常の更新</h2><p class="note">残高・予備資金・今月の残りは同じ画面で確認できます。</p><button class="btn alt" type="button" data-simple-go="balance">残高と資金繰りの設定 ›</button>';settings.prepend(go);
-  for(const id of ['settingsForm','accountForm','exportBackup']){const el=q(id);if(el)fold(el.closest('.section'),id==='settingsForm'?'通常の給与・返済・月間予算':id==='accountForm'?'口座別の残高管理':'バックアップ・復元')}
+  const go=d.createElement('div');go.className='section';go.innerHTML='<h2>設定</h2><p class="note">銀行・財布・貯金・借入は「残高管理」でまとめて更新できます。</p><button class="btn alt" type="button" data-simple-go="balance">残高管理を開く</button>';settings.prepend(go);
+  for(const id of ['settingsForm','exportBackup']){const el=q(id);if(el)fold(el.closest('.section'),id==='settingsForm'?'通常の給与・返済・月間予算':'バックアップ・復元')}
   const analysis=q('analysis');
   const cat=q('analysisMonth').closest('.section'), monthLabelNode=q('analysisMonth').parentElement, advice=q('analysisAdvice').closest('.section');
-  const monthPanel=d.createElement('div');monthPanel.className='section';monthPanel.append(monthLabelNode);analysis.prepend(monthPanel);q('cfoStatements').after(advice);
+  const monthPanel=d.createElement('div');monthPanel.className='section';monthPanel.append(monthLabelNode);analysis.prepend(monthPanel);
+  analysis.insertAdjacentHTML('afterbegin','<div class="cfo-kicker">ANALYTICS</div><h1 class="cfo-title">Financial Statements <span class="cfo-jp">財務分析</span></h1>');q('cfoStatements').after(advice);
   const trend=q('analysisTrend').closest('.section');advice.after(trend);
   const expenseGroup=d.createElement('details');expenseGroup.className='section simple-fold';const expenseTitle=d.createElement('summary');expenseTitle.textContent='支出の詳細 / カテゴリ・固定費・高額支出';expenseGroup.append(expenseTitle);trend.after(expenseGroup);
   for(const node of [cat,q('analysisSpendingMix').closest('.section'),q('analysisBigItems').closest('.section')])expenseGroup.append(node);
@@ -235,7 +193,7 @@ html[data-palette=dark]{--bg:#25292a;--paper:#303536;--ink:#f0f1ec;--muted:#b6bf
   for(const id of ['analysisMetrics','analysisProjection','analysisQuality'])moreGroup.append(q(id).closest('.section'));
   const cardForm=q('cardForm').closest('.section'),cardList=q('cardList').closest('.section');q('cfoControlSummary').after(cardForm,cardList);
   const purchasePanel=q('cfoPurchaseCalc').closest('.section'), holdPanel=q('cfoHoldForm').closest('details'), installments=q('cfoInstallmentForm').closest('details');
-  text(heading(purchasePanel),'Purchase Decision / 購入判断');
+  text(heading(purchasePanel),'購入と延期の比較');
   const cardFormFold=fold(cardForm,'請求額の追加・修正',!state.cards.length),cardListFold=fold(cardList,'登録済みカード請求の一覧');
   const purchaseFold=fold(purchasePanel,'Purchase Decision / 購入判断');purchaseFold.append(holdPanel);
   q('cfoControlSummary').after(cardFormFold,cardListFold,purchaseFold,installments);
@@ -249,11 +207,11 @@ html[data-palette=dark]{--bg:#25292a;--paper:#303536;--ink:#f0f1ec;--muted:#b6bf
   const importEl=q('cfoAiImport');if(importEl)fold(importEl,'ChatGPTの計画を取り込む');
   const reviewLink=d.createElement('div');reviewLink.className='section';reviewLink.innerHTML='<h2>定期チェック</h2><button type="button" class="btn alt" data-simple-go="review">週次・月次の確認 ›</button>';settings.append(reviewLink);
   // The user guide is maintained directly in index.html.
-  d.addEventListener('click',e=>{const b=e.target.closest('[data-simple-go]');if(!b)return;const dest=b.dataset.simpleGo;if(dest==='income'){incomeMonth=incomeMonth||dateMonth();home();q('simpleIncome').scrollIntoView({behavior:'smooth',block:'start'});return}goto(dest)});
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-simple-go]');if(!b)return;const dest=b.dataset.simpleGo;if(dest==='income'){if(!goto('dashboard'))return;incomeMonth=incomeMonth?'':dateMonth();home();return}goto(dest)});
  }
 
- simplifyLayout();
- const oldRender=renderAll;function refresh(){home();control();policy();strategy();actual();review();renderHold();renderInstallments();if(!q('cardMonth').value)q('cardMonth').value=dateMonth();if(!q('cardDue').value)q('cardDue').value=CFO.shift(now(),1)}
+ simplifyLayout();Office.init();BalanceBook.init();
+ const oldRender=renderAll;function refresh(){home();control();BalanceBook.reset();strategy();actual();review();Office.guide();if(q('cfoScenarioResult'))q('cfoScenarioResult').replaceChildren();renderHold();renderInstallments();if(!q('cardMonth').value)q('cardMonth').value=dateMonth();if(!q('cardDue').value)q('cardDue').value=CFO.shift(now(),1)}
  renderAll=function(){oldRender();refresh()};refresh();
- window.addEventListener('pageshow',()=>{try{const updated=JSON.parse(localStorage.getItem(KEY)||'null');if(updated?.settings&&Array.isArray(updated.cards)&&Array.isArray(updated.fixed))state=updated;renderAll()}catch{}});
+ window.addEventListener('pageshow',()=>{try{const updated=JSON.parse(localStorage.getItem(KEY)||'null');if(BalanceBook.dirty())return;if(updated?.settings&&Array.isArray(updated.cards)&&Array.isArray(updated.fixed))state=updated;renderAll()}catch{}});
 })();

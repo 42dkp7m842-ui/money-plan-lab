@@ -393,3 +393,343 @@ html[data-palette=dark]{--bg:#141b20;--paper:#1c262c;--ink:#edf0eb;--muted:#bdc8
 .fv-bs-track>span{border-radius:0}
 .fv-bs-total strong{font-weight:450}
 @media(max-width:480px){.fv-graph{margin-inline:-4px}.fv-plot{max-height:none}.fv-controls{gap:4px}.fv-controls select{font-size:11px}.bridge-footer>div{font-size:11px}.bridge-footer strong{font-size:14px}.bridge-heading strong{font-size:35px}.section h2{font-size:17px}.liq-panel h2{font-size:24px}}
+
+/* 4.0 · Private Financial Office */
+html[data-palette=light],html[data-palette=dark] {
+ --bg:#f3f6f5;--paper:#fff;--ink:#152e2b;--muted:#566c68;--line:#dbe4e0;--accent:#126957;
+ --pine:#107a63;--blue:#4b719d;--mint:#7fc4b3;--gold:#c19553;--tint:#e2f2ec;--deep:#0b302b;
+ --report-line:var(--pine);--report-inset:#f4f8f6;--report-selected:#deeee8;--report-low:var(--blue);
+ --report-reserve:#996525;--office-brand:var(--accent);--office-hero:var(--deep);--red:#ae3c35;--navy:#163b36;
+ --bridge-total:var(--blue);--bridge-gain:var(--pine);--bridge-loss:#c49d69;--desk-width:1176px;
+}
+html[data-palette=dark]{
+ --bg:#0d1918;--paper:#152523;--line:#304643;--ink:#eef6f4;--muted:#aec4c0;--accent:#8bddc3;
+ --pine:#58c5a5;--mint:#859cbf;--blue:#96b8e7;--gold:#e2bc80;--tint:#1e4037;--deep:#123a32;
+ --report-inset:#1b302c;--report-selected:#265143;--report-reserve:#eabe7b;--red:#ff9e96;--navy:#c5e3db;
+}
+body #office {max-width:none;display:block;line-height:1.58;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-variant-numeric:tabular-nums}
+#office [hidden]{display:none!important}
+#office .view:not(.active){display:none}
+#office>.content,#office>.footer {max-width:calc(var(--desk-width) + 64px);width:100%;margin:auto;padding:28px 32px 48px}
+#office>.footer{padding-top:16px;color:var(--muted);font-size:.8125rem}
+#office>.hero,#office>.tabs {padding-inline:max(32px,calc((100% - var(--desk-width))/2))!important;width:100%;gap:18px;box-shadow:none;margin:0;max-width:none;position:relative;inset:auto}
+#office>.hero{background:#0c302b;border:0;color:#fff;padding-block:17px!important;border-radius:0;align-items:center}
+#office .hero>div:first-child{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 12px}
+.office-mark{width:40px;height:42px;color:#cfb27f;grid-row:span 2}
+#office .hero-title{color:#fff;font:normal 1.65rem/1.05 Georgia,"Times New Roman",serif;letter-spacing:.015em;margin:0;white-space:nowrap}
+#office .hero-subtitle{color:#c6d8d2;font:550 .75rem/1.35 Arial,sans-serif;letter-spacing:.135em;white-space:nowrap}
+#office .cfo-header-actions{display:flex;flex-wrap:nowrap;gap:5px}
+#office .cfo-header-actions button,#office .review-shortcut,#office .desk-action,#office>.tabs>.tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border:0;min-height:44px;background:transparent;font-size:.9rem;line-height:1.35;font-weight:600;margin:0;border-radius:7px}
+#office .cfo-header-actions button{color:#fff;min-width:42px;padding:8px}
+#office .cfo-header-actions button:hover{background:#ffffff15}
+#office .cfo-header-actions button:first-child{margin-right:8px}
+.desk-icon{width:1.25rem;height:1.25rem;flex:none;vertical-align:middle}
+#office>.tabs{background:var(--paper);border:0;border-bottom:1px solid var(--line);display:flex;flex-flow:row;align-items:center;justify-content:flex-start;min-height:0;max-height:none;height:auto;padding-block:0;gap:clamp(16px,3.3vw,46px);border-radius:0}
+#office>.tabs>.tab{flex:none;width:auto;height:56px;max-height:none;padding:0 4px;color:var(--muted);border-radius:0;letter-spacing:.015em;align-self:center}
+#office>.tabs>.tab.active{box-shadow:inset 0 -3px var(--accent);color:var(--accent);font-weight:750}
+#office .review-shortcut{margin-left:auto;color:var(--muted);font-size:.875rem;font-weight:500}
+#office .tab:hover,#office .review-shortcut:hover{color:var(--accent)}
+#office .desk-action{appearance:none;text-decoration:none;color:var(--accent);padding:0 4px;font-size:.875rem;transition:background .15s}
+#office .desk-action:hover{text-decoration:underline;text-underline-offset:4px}
+#office .desk-action.solid,#office .desk-action.outline,#office .btn{border:1px solid var(--line);border-radius:7px;min-height:44px;font-size:.9rem;padding:10px 16px;font-weight:600;line-height:1.45}
+#office .btn.alt,#office .desk-action.outline{color:var(--ink);background:var(--paper)}
+#office .btn:not(.alt,.ghost,.danger),#office .desk-action.solid{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+#office .desk-action.solid:hover,#office .btn:hover{filter:brightness(1.08);text-decoration:none}
+#office .desk-title,#office .desk-heading,#office .desk-tools,#office .desk-name{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#office .desk-name,#office .desk-tools{gap:18px;align-items:center}
+#office .desk-name{align-items:baseline}
+#office .desk-title{margin:0 0 21px}
+#office .desk-title h1,#office .cfo-title{font-weight:700;letter-spacing:.018em;font-size:clamp(1.6rem,2.4vw,2rem);line-height:1.35;margin:0;color:var(--ink)}
+#office .desk-title p,#office .desk-title span,#office .meta,#office .desk-data{font-size:.875rem;color:var(--muted);margin:4px 0 0}
+#office .desk-heading h2,#office .section h2{font-size:1.125rem;font-weight:680;letter-spacing:.012em;color:var(--ink);line-height:1.45;margin:0}
+#office .desk-heading{margin:0 0 12px;min-height:40px}
+#office .desk-heading>.desk-action{min-height:40px}
+#office .sample-banner,#office .desk-callout{color:var(--ink);background:var(--tint);border-left:3px solid var(--pine);padding:15px 18px;margin:0 0 18px;font-size:.9rem;line-height:1.65;border-radius:4px}
+#office .sample-banner{display:flex;align-items:center;padding-block:3px;gap:12px}
+#office .sample-banner>span{flex:1}
+#office .sample-banner>.desk-icon{color:var(--accent)}
+#office .desk-callout p{margin:4px 0;font-size:.9rem}
+#office #cfoHome{display:block}
+#office .key-strip{display:grid;grid-template-columns:1.18fr 1fr 1fr 1fr;margin:0 0 20px;background:var(--deep);color:#fff;border-radius:12px;padding:26px 0;overflow:hidden}
+#office .key-cell{margin:0;color:#fff;background:none;border:none;border-left:1px solid #ffffff30;padding:2px clamp(18px,2.3vw,30px);display:flex;flex-flow:column;align-items:start;text-align:left;min-width:0;gap:6px;font-variant-numeric:tabular-nums}
+#office .key-cell:first-child{border:0}
+#office .key-cell span{display:flex;align-items:center;gap:9px;color:#d1e0db;font-size:.925rem;font-weight:550}
+#office .key-cell span svg{width:1.125rem;height:1.125rem}
+#office .key-cell strong{font-size:clamp(1.45rem,2.5vw,2rem);font-weight:580;line-height:1.35;letter-spacing:-.012em;overflow-wrap:anywhere}
+#office .key-cell:first-child :is(span,strong){color:#ebd0a3}
+#office .key-cell small{color:#c5d8d4;font-size:.825rem;font-weight:450;overflow-wrap:anywhere}
+#office .key-cell:focus-visible{outline-offset:-4px}
+#office .key-cell:hover strong{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.desk-grid,.book-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(320px,1fr);gap:20px;align-items:stretch}
+#office .section,#office .desk-panel{border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:20px 24px;margin:16px 0;box-shadow:0 2px 4px rgba(16,43,40,.016);min-width:0}
+#office :is(.desk-grid,.book-grid)>.desk-panel,#office .book-fields>.desk-panel{margin:0}
+#office .book-fields>.desk-panel+.desk-panel{margin-top:16px}
+#office .section h2{margin-bottom:12px}
+#office .section-h h2{margin-bottom:0}
+#office .cfo-kicker{font-size:.78rem;letter-spacing:.12em;margin-bottom:6px}
+#office .cfo-title{font-family:Georgia,"Times New Roman","Hiragino Kaku Gothic ProN",serif;margin-bottom:16px}
+#office .cfo-jp{display:inline-block;font-size:.95rem;font-weight:550;margin-left:8px}
+#office .note,#office .hint,#office .analysis-note,#office .cfo-alert,#office .explain,#office .desk-tip{font-size:.875rem;line-height:1.7}
+#office .desk-tip,#office .explain{color:var(--muted);margin:6px 0 12px}
+#office .cfo-metric small,#office .strategy-group small,#office .analysis-small,#office .fv-kpis small,#office .analysis-metric small{font-size:.8125rem}
+#office .switch{display:inline-flex;gap:2px;background:var(--report-inset);border:1px solid var(--line);border-radius:8px;padding:3px}
+#office .switch button{border:1px solid transparent;background:transparent;color:var(--muted);font-size:.875rem;line-height:1.2;min-height:34px;min-width:58px;padding:6px 12px;border-radius:6px;font-weight:550}
+#office .switch [aria-pressed=true]{color:var(--accent);background:var(--paper);box-shadow:0 1px 3px #16302a17;border-color:var(--line);font-weight:700}
+#office .trace-info{display:flex;align-items:baseline;gap:5px 10px;flex-wrap:wrap;color:var(--muted);font-size:.875rem}
+#office .trace-info strong{font-size:1.3rem;color:var(--ink);font-weight:650}
+#office .trace-info span{color:var(--accent);font-size:.875rem}
+#office .loss,#office .loss span,#office .loss strong,#office .desk-warn,#office #balanceError,#office #policyError{color:var(--red)}
+#office .gain{color:var(--accent)}
+.desk-legend,.trace-foot,.trace-values{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;font-size:.825rem;color:var(--muted)}
+.desk-legend{margin:12px 0 0}
+.desk-legend span{display:inline-flex;gap:7px;align-items:center}
+.desk-legend span:before{content:'';width:20px;border-top:3px solid var(--blue)}
+.desk-legend span:nth-child(2):before{border-color:var(--pine)}
+.desk-legend span:nth-child(3):before{border-top:2px dashed var(--report-reserve)}
+.plot-wrap{padding:25px 20px 42px 58px}
+.desk-plot{height:182px;position:relative;font-size:.78rem;color:var(--muted);line-height:1;isolation:isolate}
+.desk-plot svg,.trace-select{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#office .trace-select{appearance:none;-webkit-appearance:none;opacity:0;cursor:crosshair;z-index:5;margin:0;padding:0;max-width:none;border:0;width:100%;height:100%;touch-action:pan-y}
+.desk-plot:focus-within{outline:2px solid var(--pine);outline-offset:8px}
+.gridmark,.limit-line{position:absolute;left:0;width:100%;border-top:1px solid var(--line)}
+.gridmark span{position:absolute;top:0;right:calc(100% + 10px);white-space:nowrap;transform:translateY(-50%)}
+.x-tick{position:absolute;top:calc(100% + 14px);transform:translateX(-50%);white-space:nowrap}
+.limit-line{border-top:1.5px dashed var(--report-reserve);z-index:1}
+.trace-line{position:absolute;top:0;height:100%;border-left:1px dashed var(--muted)}
+.end-dot{position:absolute;width:10px;height:10px;background:var(--blue);border:2px solid var(--paper);border-radius:50%;transform:translate(-50%,-50%);z-index:2}
+.end-dot.free{background:var(--pine)}
+.trace-values{background:var(--report-inset);border-radius:6px;padding:11px 14px;gap:4px 18px;justify-content:space-between;font-size:.875rem}
+.trace-values b{font-weight:650;color:var(--ink);margin-left:4px}
+.trace-foot{justify-content:space-between;margin:3px 0 -9px;gap:6px}
+#office .desk-empty{min-height:304px;text-align:center;display:grid;place-content:center;justify-items:center;gap:12px;font-size:1rem}
+#office .desk-empty svg{width:36px;height:36px;color:var(--accent)}
+#office .desk-empty p{margin:0;font-size:.875rem;color:var(--muted)}
+.asset-ring{width:min(68%,194px);aspect-ratio:1;position:relative;display:grid;place-items:center;margin:8px auto 20px}
+.asset-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.asset-ring>div{position:absolute;text-align:center;max-width:74%}
+.asset-ring small,.goal-progress small{display:block;color:var(--muted);font-size:.875rem}
+.asset-ring strong{font-size:clamp(1.125rem,1.8vw,1.4rem);font-weight:640;overflow-wrap:anywhere;line-height:1.35}
+.asset-list>div{display:grid;grid-template-columns:10px minmax(0,1fr) auto 54px;gap:8px;align-items:center;font-size:.9rem;border-top:1px solid var(--line);padding:10px 0}
+.asset-list>div:last-child{padding-bottom:0}
+.asset-list i{width:10px;height:10px;border-radius:3px}
+.asset-list b{font-weight:620}
+.asset-list span{text-align:right;color:var(--muted);font-size:.825rem}
+.money-event,.attention,.book-line{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0;border-top:1px solid var(--line);font-size:.925rem}
+.money-event span{flex:1;min-width:0;overflow-wrap:anywhere}
+.money-event small{color:var(--muted);font-size:.78rem;margin-left:8px}
+.money-event time{color:var(--muted)}
+.money-event b,.book-line strong,.attention strong{font-weight:650}
+.attention p{margin:4px 0 0;color:var(--muted);font-size:.875rem}
+.desk-utilities{display:flex;gap:10px 24px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:2px 0 14px}
+.desk-data{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.goal-progress progress{width:100%;height:10px;accent-color:var(--accent)}
+#office details.desk-panel{padding-block:12px}
+#office .desk-panel>summary,#office .subdetail>summary{display:flex;align-items:center;min-height:44px;list-style:none;cursor:pointer;font-size:1rem;font-weight:650;gap:10px}
+#office .desk-panel>summary:after,#office .subdetail>summary:after{content:'+';font-size:1.2rem;font-weight:400;margin-left:auto;color:var(--muted)}
+#office .desk-panel[open]>summary:after,#office .subdetail[open]>summary:after{content:'−'}
+#office .desk-panel>summary::-webkit-details-marker,#office .subdetail>summary::-webkit-details-marker{display:none}
+#office .subdetail{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+#office .subdetail>summary{font-size:.9rem}
+#office .book-grid{align-items:start}
+#office .book-fields{min-width:0}
+#office .book-row{display:grid;grid-template-columns:1.12fr 1fr 1fr 40px;gap:10px;align-items:end;padding-bottom:12px}
+#office .field,#office .cfo-check{font-size:.9rem;color:var(--ink);font-weight:570;margin:0;line-height:1.55}
+#office .field small{display:block;color:var(--muted);font-weight:450;margin-top:6px;font-size:.825rem}
+#office .field input,#office .field select,#office .field textarea,#office .desk-date input{border:1px solid var(--line);border-radius:7px;margin:6px 0 0;padding:11px 12px;font:inherit;font-size:1rem;font-weight:500;line-height:1.4;min-width:0;width:100%;min-height:46px;background:var(--report-inset);color:var(--ink)}
+#office .field select,#office .fv-controls select{appearance:none;-webkit-appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+#office .field input:focus,#office .field select:focus,#office .desk-date input:focus{outline:2px solid var(--pine);outline-offset:1px}
+#office .desk-date{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#office .desk-date input{margin:0;width:auto;max-width:100%}
+#office .remove-account{min-height:46px;color:var(--muted);border:0;background:none;cursor:pointer;padding:0}
+#office .remove-account:hover{color:var(--red)}
+#office .desk-subtotal{padding:14px 0 0;margin:8px 0 0;border-top:1px solid var(--line);font-size:.925rem;font-weight:650;line-height:1.9}
+#office #byTotal .field{display:block;margin:16px 0 8px}
+#office .reconcile{position:sticky;top:16px}
+#office .reconcile .wide{display:block;width:100%;margin:10px 0}
+#office .book-key{background:var(--deep);border-radius:8px;padding:16px 18px;color:#e0f2ea;font-size:.875rem}
+#office .book-key strong{font-size:1.7rem;font-weight:620;line-height:1.4;display:block;margin-top:4px;color:white}
+#office .book-line{padding:10px 0}
+#office .book-line span{overflow-wrap:anywhere}
+#office #bsForm .cfo-check{margin:14px 0}
+#office .desk-panel[open]>summary{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+#office :is(input,select,button,details,form){scroll-margin-block:18px 88px}
+#office #guide{max-width:860px;margin:auto}
+#office #guide .guide-body{padding:20px 24px;font-size:1rem}
+#office #guide .guide-chapter{padding:0}
+#office #guide summary:before{display:none}
+#office #guide .btn{font-size:.875rem}
+.guide-step{display:flex;gap:14px;align-items:center;min-height:48px;width:100%;text-align:left;padding:14px 0;background:none;border:0;border-top:1px solid var(--line);color:var(--ink)}
+.guide-step .step-check{border-radius:50%;border:1px solid var(--muted);width:24px;height:24px;display:grid;place-items:center}
+.guide-step .step-check.done{border-color:var(--pine);background:var(--tint);color:var(--accent)}
+.guide-step span:nth-child(2){flex:1}.guide-step span:last-child{color:var(--accent);font-size:.9rem;font-weight:600}
+.guide-step small{display:block;font-size:.875rem;color:var(--muted)}
+#office #cfoScenarioResult{white-space:normal;display:block;margin-top:12px;background:none;padding:0}
+#office #cfoScenarioResult:empty{display:none}
+#office .scenario-view p{font-size:.925rem;line-height:1.7}
+#office .scenario-view{padding-top:12px}
+#toast{z-index:150;bottom:calc(84px + env(safe-area-inset-bottom));font-size:.9rem;pointer-events:none}
+@media(max-width:1000px){
+ #office .desk-panel,#office .section{padding:16px}
+ #office>.content{padding-inline:20px}
+ #office>.tabs,#office>.hero{padding-inline:20px!important}
+ #office .desk-grid,#office .book-grid{grid-template-columns:minmax(0,1.6fr) minmax(286px,1fr);gap:14px}
+ #office .key-cell{padding-inline:15px}
+ #office .book-row{grid-template-columns:1fr 1fr 40px}
+ #office .book-row .field:first-child{grid-column:1/3}
+ #office .book-row button{grid-row:1;grid-column:3}
+ #office .book-row .field:nth-child(3){grid-column:2/4}
+ #office .desk-heading h2{font-size:1.025rem}
+ .desk-legend{gap:10px;font-size:.8rem}
+ .trace-values{font-size:.8125rem;gap:6px}
+}
+@media(max-width:860px){
+ #office .review-shortcut{display:none}
+ #office>.tabs{justify-content:space-between;gap:6px}
+ #office .key-strip{grid-template-columns:1fr 1fr;padding:0 16px;gap:0}
+ #office .key-cell{padding:16px}
+ #office .key-cell:nth-child(odd){border-left:0;padding-left:4px}
+ #office .key-cell:nth-child(even){padding-right:4px}
+ #office .key-cell:nth-child(n+3){border-top:1px solid #ffffff30}
+ #office .book-grid{grid-template-columns:1fr}
+ #office .reconcile{position:static}
+ #office .book-row{grid-template-columns:1.3fr 1fr 1fr 40px}
+ #office .book-row>*{grid-column:auto!important;grid-row:auto!important}
+}
+@media(max-width:790px){
+ #office .desk-grid{grid-template-columns:minmax(0,1fr)}
+ #office .mix-panel{display:grid;grid-template-columns:1fr 1.5fr;align-items:center;column-gap:18px}
+ #office .mix-panel .desk-heading,#office .mix-panel .explain{grid-column:1/-1}
+ .asset-ring{width:min(100%,175px);margin:0 auto}
+ .asset-ring strong{font-size:1.05rem}
+}
+@media(max-width:660px){
+ #office>.content{padding:20px 14px 18px}
+ #office>.footer{padding:0 16px calc(104px + env(safe-area-inset-bottom))}
+ #office>.hero{padding:12px 14px!important;gap:6px}
+ #office .hero>div:first-child{gap:3px 7px}
+ #office .office-mark{width:29px;height:32px}
+ #office .hero-title{font-size:1.22rem}
+ #office .hero-subtitle{font-size:.625rem;letter-spacing:.075em}
+ #office .cfo-header-actions{gap:0}
+ #office .cfo-header-actions button{padding:4px;gap:4px;font-size:.8125rem;min-width:36px}
+ #office .cfo-header-actions button:first-child{margin-right:0}
+ #office>.tabs{position:fixed;inset:auto 0 0;min-height:0;max-height:none;padding:4px 6px calc(5px + env(safe-area-inset-bottom))!important;flex-direction:row;gap:0;box-shadow:0 -3px 12px #0c302b07}
+ #office>.tabs>.tab{height:56px;flex:1 1 0;display:flex;flex-direction:column;gap:4px;font-size:.78rem;padding:2px;letter-spacing:0}
+ #office .desk-title{gap:10px;margin-bottom:15px}
+ #office .desk-name{display:block}
+ #office .desk-title h1{font-size:1.45rem}
+ #office .desk-title .desk-name span{font-size:.78rem;display:block}
+ #office .desk-tools{gap:6px}
+ #office .desk-tools .desk-action{font-size:.825rem;padding:8px}
+ #office .desk-tools .desk-action:not(.solid) svg{display:none}
+ #office .desk-tools .desk-action.solid svg{width:16px}
+ #office .key-strip{padding:0 12px;margin-bottom:14px}
+ #office .key-cell{gap:5px;padding:14px 10px}
+ #office .key-cell:nth-child(odd){padding-left:0}
+ #office .key-cell:nth-child(even){padding-right:0;padding-left:14px}
+ #office .key-cell span,#office .key-cell small{font-size:.78rem;gap:6px}
+ #office .key-cell strong{font-size:clamp(1rem,5.35vw,1.38rem)}
+ #office .key-cell span svg{width:16px;height:16px}
+ #office .sample-banner{font-size:.82rem;gap:6px;padding:7px 9px}
+ #office .sample-banner>.desk-icon{display:none}
+ #office .sample-banner .desk-action{font-size:.8125rem;white-space:normal}
+ #office .sample-banner .desk-action:not(.close-sample){flex:0 0 62px}
+ #office .desk-heading{gap:8px;margin-bottom:10px}
+ #office .desk-heading h2,#office .section h2{font-size:1.025rem}
+ #office .switch button{min-width:46px;min-height:34px;font-size:.825rem;padding:4px 8px}
+ #office .trace-info{gap:2px 8px;font-size:.825rem}
+ #office .trace-info strong{font-size:1.1rem}
+ #office .trace-info span{font-size:.8125rem}
+ .trace-values{display:grid;grid-template-columns:1fr 1fr;padding:8px 12px;gap:2px 8px;font-size:.8125rem}
+ .trace-values span:first-child{grid-column:1/-1}
+ .trace-values b{margin-left:0;display:block;font-size:1rem;color:var(--ink)}
+ .trace-foot{font-size:.78rem;gap:3px}
+ .trace-foot .desk-action{font-size:.8rem!important}
+ .desk-plot{height:154px}
+ .plot-wrap{padding-left:48px;padding-right:16px}
+ #office .book-row{grid-template-columns:1fr 1fr 40px;border-top:1px solid var(--line);padding-top:12px}
+ #office .book-row .field:first-child{grid-column:1/3!important}
+ #office .book-row button{grid-row:1!important;grid-column:3!important}
+ #office .book-row .field:nth-child(3){grid-column:2/4!important}
+ #office .desk-date{gap:8px}
+ #office .desk-date input{width:144px;padding:8px}
+ #office .desk-date label{font-size:.875rem}
+ #office .desk-grid{gap:14px}
+ #office .desk-panel,#office .section{padding:14px}
+ #office .mix-panel{display:block}
+ .asset-ring{margin:6px auto 18px;width:160px}
+ .asset-list>div,.money-event,.attention,.book-line{font-size:.875rem;gap:8px}
+ .desk-utilities{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #office .desk-utilities .desk-action{justify-content:start;font-size:.825rem}
+ #office .cfo-jp{display:block;margin-left:0}
+ #office #guide .guide-body{padding:14px;font-size:.95rem}
+ #office .cfo-alert .btn{max-width:100%;white-space:normal}
+}
+@media(max-width:365px){
+ #office .office-mark{display:none}
+ #office .hero>div:first-child{display:block}
+ #office .desk-tools .desk-action.solid svg{display:none}
+ #office .desk-tools .desk-action{padding-inline:5px}
+ #office .desk-panel{padding:12px}
+ #office .sample-banner{flex-wrap:wrap}
+ #office .sample-banner span{flex:1 0 62%}
+ #office .desk-date input{width:134px}
+ #office .key-cell span svg{display:none}
+ #office .switch button{min-width:auto;padding-inline:6px}
+ #office .desk-heading{gap:5px}
+ #office .trace-panel .desk-heading h2{font-size:.95rem}
+}
+
+
+#office .trace-info i,.lowest-dot{width:9px;height:9px;flex:none;background:var(--report-reserve);border-radius:50%}
+.lowest-dot{position:absolute;transform:translate(-50%,-50%);outline:2px solid var(--paper);z-index:3}
+#office #guide .desk-panel h2{font-size:1.1rem;margin:0}
+#office #guide .form-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#office #guide .form-actions .btn{white-space:normal}
+#office .guide-step:focus-visible,#office .desk-action:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#office #howBalance{scroll-margin-top:18px}
+#office .field input[type="checkbox"]{width:auto;min-height:auto}
+#office .book-row .field,#office #bsForm .input-grid>*{min-width:0}
+#office .section.simple-fold>summary:before{color:var(--accent)}
+#office .section.simple-fold{padding-block:10px}
+#office .fv-bs-total strong,#office .fv-kpis strong,#office .fv-detail-values strong{overflow-wrap:anywhere}
+#office .section :is(.note,.hint){max-width:78ch}
+#office #analysis>.section:first-of-type{padding:12px 18px}
+#office #analysis>.section:first-of-type .field{display:flex;gap:14px;align-items:center;white-space:nowrap}
+#office #analysisMonth{margin:0;max-width:240px}
+#office .section .cfo-ledger,#office .ledger,#office .section .analysis-goal{font-size:.9rem}
+#office #cfoStrategy .strategy-label strong{font-size:.95rem}
+#office .section .input-grid{row-gap:14px}
+#office .cfo-check input{width:1.3rem;height:1.3rem;flex:none}
+#office .desk-panel p{overflow-wrap:anywhere}
+#office .btn:disabled{pointer-events:none}
+#office .desk-panel .desk-subtotal:focus{outline:2px solid var(--red);outline-offset:5px}
+#office .section .form-actions>.btn{white-space:normal}
+#office .section[id="career-bridge"]{padding:16px}
+#office .cfo-legacy{display:none!important}
+#office .book-row select{padding-right:25px}
+#office #balance .desk-title{position:relative}
+@media(max-width:660px){
+ #office #balance .desk-title{display:block}
+ #office #balance .desk-title button{position:absolute;right:0;top:-7px}
+ #office #balance .desk-title p{font-size:.825rem}
+ #office .desk-tip,#office .explain{font-size:.84rem}
+ #office #guide .form-actions{grid-template-columns:repeat(2,1fr)}
+ #office #guide .form-actions .btn{font-size:.84rem;padding:9px 8px}
+ #office .asset-list>div{grid-template-columns:10px minmax(0,1fr) auto 51px}
+ #office .book-row input,#office .book-row select{min-height:44px}
+ #toast{width:max-content;max-width:calc(100vw - 44px)}
+}
+@media(max-width:390px){
+ #office .key-cell span{font-size:.75rem}
+ #office .key-cell span svg{width:14px;height:14px}
+}
+@media(prefers-reduced-motion:reduce){#office *{scroll-behavior:auto!important;transition:none!important}}
+
+
+#office #analysis>.cfo-title+.section{padding-block:10px}
+#office #analysis>.cfo-title+.section .field{display:flex;align-items:center;gap:14px}
+#office #monthInsight p{font-size:.925rem;margin:10px 0}
+#office .budget-usage{display:grid;gap:8px;font-weight:550;font-size:.95rem;color:var(--accent)}
+#office .budget-usage.loss{color:var(--red)}
+#office .budget-usage progress{accent-color:currentColor;width:100%;height:14px}

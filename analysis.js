@@ -47,7 +47,7 @@ function renderMetrics(m,rows){
    metric('参考収支差額',formatSigned(m.net),'貯金額ではありません')+
    metric('生活費予算との差',budget>0?formatSigned(budget-m.expense):'未設定',budget>0?'予算残の参考値':'カテゴリ別予算も設定可能'):
    metric('Zaim明細','未登録','Zaim取込からCSVを登録')+
-   metric('カード請求',state.cards.length+'件','カードタブの確定情報')+
+   metric('カード請求',state.cards.length+'件','支出管理の登録分')+
    metric('貯金目標',goal>0?yenA(goal):'未設定','AI計画または設定')+
    metric('生活費予算',budget>0?yenA(budget):'未設定','AI計画または設定');
  $('#analysisMetrics').innerHTML=html;
@@ -80,10 +80,10 @@ function renderGoalPosition(rows){
     '<div class="analysis-goal-num">'+yenA(cur)+' <span class="analysis-small">/ '+yenA(target)+'（'+p.toFixed(1)+'%）</span></div>'+
     '<div class="analysis-gauge"><span style="width:'+p.toFixed(1)+'%"></span></div>'+
     '<div><span class="analysis-tag">残り '+yenA(rem)+'</span><span class="analysis-tag">'+esc(need)+'</span>'+(g.deadline?'<span class="analysis-tag">期限 '+esc(g.deadline)+'</span>':'')+'</div>'+
-    '<p class="analysis-note">'+(g.type==='debt'?'借入残高は設定値、元本差額を進捗の目安として表示。利息や返済手数料は別です。':'現在額はAI計画の値または設定の貯金残高を使用。入金実績とは連動していません。')+'</p></div>';
+    '<p class="analysis-note">'+(g.type==='debt'?'借入残高は残高管理の登録値、元本差額を進捗の目安として表示。利息や返済手数料は別です。':'現在額は目標ごとの確保額を使用。未配分は0円です。入金実績とは連動していません。')+'</p></div>';
  }
- if(!goalRows.length)html='<p class="empty">目標がまだ登録されていません。「AI計画」で目標額と期限を取り込むと達成率を表示できます。</p>';
- const latest=rows.at(-1),targetMonth=latest?.month||dateMonth();
+ if(!goalRows.length)html='<p class="empty">目標がまだ登録されていません。「資金戦略」で目標額と期限を登録すると達成率を表示できます。</p>';
+ const latest=rows.find(x=>x.month===monthSelection)||rows.at(-1),targetMonth=latest?.month||dateMonth();
  const saving=monthGoal(targetMonth);
  if(latest&&saving>0){
   const gap=latest.net-saving;
@@ -96,6 +96,29 @@ function monthChart(rows){
  return FinancialViz.markup({kind:'monthly',rows:rows.slice(-MONTHS).map(r=>({month:r.month,income:r.income,expense:r.expense,net:r.net,partial:r.partial}))});
 }
 let monthSelection='';
+function previousMonth(rows,month){
+ if(!month)return null;
+ const [y,m]=month.split('-').map(Number);
+ const previous=(m===1?y-1:y)+'-'+String(m===1?12:m-1).padStart(2,'0');
+ return rows.find(row=>row.month===previous)||null;
+}
+function monthInsight(rows,m){
+ const host=$('#monthInsight');
+ if(!m){
+  host.innerHTML='<div class="desk-heading"><h2>生活費の予算と実績</h2><button class="desk-action" type="button" data-jump="zaim">Zaim取込</button></div><p class="explain">明細を取り込むと、予算の消化率や支出が増えた項目がわかります。</p>';
+  return;
+ }
+ const prev=previousMonth(rows,m.month),budget=livingBudget(m.month),spent=m.expense;
+ const gap=budget-spent,pct=budget>0?spent/budget*100:null;
+ const groups=Object.entries(m.categories).sort((a,b)=>b[1]-a[1]);
+ const growth=prev?groups.map(([k,v])=>[k,v-safeNum(prev.categories[k])]).sort((a,b)=>b[1]-a[1])[0]:null;
+ const detail=groups[0]?.[1]>0?'支出が最も多いのは '+groups[0][0]+'（'+yenA(groups[0][1])+'）。':'';
+ const change=prev?'前月との差は '+formatSigned(spent-prev.expense)+'。'+(growth?.[1]>0?'増加額が最大の項目は '+growth[0]+'（+'+yenA(growth[1])+'）。':''):'前月の取込データがないため、前月比は表示しません。';
+ host.innerHTML='<div class="desk-heading"><h2>'+esc(monthLabel(m.month))+'の生活費</h2><button class="desk-action" type="button" data-jump="zaim">Zaim取込</button></div>'+
+  '<div class="book-line"><span>取込分の支出</span><strong>'+yenA(spent)+(pct==null?'':' / 予算 '+yenA(budget))+'</strong></div>'+
+  (pct==null?'<button type="button" class="desk-action" data-jump="budget">生活費予算を設定</button>':'<div class="budget-usage '+(gap<0?'loss':'')+'"><progress aria-label="予算の消化率" max="100" value="'+percent(pct)+'"></progress><span>消化率 '+pct.toFixed(1)+'%　'+(gap<0?'超過 ':'残り ')+yenA(Math.abs(gap))+'</span></div>')+
+  '<p>'+esc(detail+change)+'</p><p class="explain">取込明細の参考値です。現金引出・振替・チャージ・カード引落などを除き、返済に分類される支出も含みます。'+(m.partial||prev?.partial?'月の途中からの明細が含まれます。':'')+'</p>';
+}
 function renderCategories(rows){
  const options=$('#analysisMonth');
  const prev=monthSelection||options.value;
@@ -104,7 +127,7 @@ function renderCategories(rows){
  monthSelection=month;
  options.innerHTML=available.slice().reverse().map(m=>'<option value="'+esc(m)+'">'+esc(monthLabel(m))+'</option>').join('')||'<option value="">データなし</option>';
  options.value=month;
- const curr=rows.find(m=>m.month===month);const idx=rows.findIndex(m=>m.month===month),before=idx>0?rows[idx-1]:null;
+ const curr=rows.find(m=>m.month===month);const before=previousMonth(rows,month);
  const categories=Object.entries(curr?.categories||{}).filter(x=>x[1]!==0).sort((a,b)=>b[1]-a[1]);
  const budgets=aState().categoryBudgets||{};
  const max=Math.max(1,...categories.map(x=>x[1]));
@@ -145,7 +168,7 @@ function renderProjection(rows){
  const a=aState();const monthly=a.scenarioAmount!==undefined?safeNum(a.scenarioAmount):(monthGoal(dateMonth())||0);
  const horizon=12;
  let html='<div class="analysis-whatif"><button data-scenario-change="30000" type="button">月3万円</button><button data-scenario-change="50000" type="button">月5万円</button><button data-scenario-change="75000" type="button">月7.5万円</button><button data-scenario-change="125000" type="button">月12.5万円</button></div>';
- html+='<div class="analysis-metrics">'+metric('現在の貯金（登録値）',yenA(base),'口座残高と別管理')+
+ html+='<div class="analysis-metrics">'+metric(goal?'目標の確保額':'現在の貯金（登録値）',yenA(base),goal?'目標別の配分額':'残高管理の登録額')+
  metric('3か月後',yenA(base+monthly*3),'月'+yenA(monthly)+'の積立を仮定')+
  metric('6か月後',yenA(base+monthly*6),'同じ条件の試算')+
  metric('12か月後',yenA(base+monthly*12),'同じ条件の試算')+'</div>';
@@ -176,15 +199,15 @@ function spendingMix(rows){
  $('#analysisSpendingMix').innerHTML=html;
 }
 function bigExpenses(rows){
- const transactions=(state.transactions||[]).filter(actualExpense).filter(t=>safeNum(t.amount)>=15000).sort((a,b)=>b.date.localeCompare(a.date)||b.amount-a.amount).slice(0,12);
+ const transactions=(state.transactions||[]).filter(actualExpense).filter(t=>t.date?.startsWith(monthSelection)&&safeNum(t.amount)>=15000).sort((a,b)=>b.date.localeCompare(a.date)||b.amount-a.amount).slice(0,12);
  const m=rows.at(-1);
  $('#analysisBigItems').innerHTML=transactions.length?transactions.map(t=>'<div class="list-row row"><div class="list-main"><strong>'+esc(t.name||'明細')+'</strong><small>'+esc(t.date)+' · '+esc(t.category||'未分類')+'</small></div><div class="list-right"><strong>'+yenA(t.amount)+'</strong></div></div>').join(''):'<p class="empty">集計対象の高額明細（15,000円以上）はありません。</p>';
 }
 function adviceCard(title,body,severity='warn'){return '<div class="analysis-advice '+severity+'"><strong>'+esc(title)+'</strong><p>'+esc(body)+'</p></div>'}
 function renderAdvice(rows){
- const adv=[],last=rows.at(-1),f=forecast(state),bad=f.find(x=>x.minCash<0);
+ const adv=[],last=rows.find(x=>x.month===monthSelection)||rows.at(-1),f=forecast(state),bad=f.find(x=>x.minCash<0);
  if(bad)adv.push(adviceCard('引落日までの資金不足に注意',bad.minDate+' 時点の予想最低残高 '+yenSigned(bad.minCash)+'。実際のカード請求額と口座残高を確認してください。未登録利用は未反映です。','bad'));
- else if(!state.settings.cfo?.assumptionsConfirmed||!f.length)adv.push(adviceCard('資金繰り前提を確認する','設定の財務方針・残高基準から確認してください。'));
+ else if(!state.settings.cfo?.assumptionsConfirmed||!f.length)adv.push(adviceCard('資金繰り前提を確認する','「残高管理」の「資金予測の確認」を開いてください。'));
  if(last){
   const target=monthGoal(last.month);
   if(target>0&&last.net<target)adv.push(adviceCard('参考収支差額が積立目標を下回っています',monthLabel(last.month)+'の参考差額 '+yenSigned(last.net)+'、積立目標 '+yenA(target)+'。差は '+yenA(target-last.net)+'。実際の貯金とは一致しないため口座残高でも確認してください。'));
@@ -198,9 +221,9 @@ function renderAdvice(rows){
  if(rows.length<3)adv.push(adviceCard('収支トレンドの判定は暫定です','Zaimの集計済み月が'+rows.length+'か月分です。最低3か月、できれば6か月のCSVを取り込み、臨時支出と通常支出を分けて分析しましょう。'));
  if(rows.some(m=>m.partial))adv.push(adviceCard('途中開始の月があります','最初の取込日が月初でない月には「途中から」と表示します。月平均の比較や支出減少判定には注意してください。'));
  if(!(state.goals||[]).length)adv.push(adviceCard('目標金額と期限を追加する','資金戦略から目標金額・期限を入れると、達成率と必要月額が計算できます。'));
- if(!(state.accounts||[]).length)adv.push(adviceCard('口座残高を定期的に照合する','実際の口座残高が登録されていないため、資金繰り・貯金進捗の精度が下がります。'));
+ if(!state.settings.balanceSheet?.asOf&&!state.settings.cfo?.asOf&&!state.settings.cash&&!state.accounts?.length)adv.push(adviceCard('口座残高を定期的に照合する','実際の口座残高が登録されていないため、資金繰り・貯金進捗の精度が下がります。'));
  if(!adv.length)adv.push(adviceCard('まず予定と残高を更新する','分析対象月のZaimデータ、カード請求、貯金残高を更新すると、達成状況の判定精度が上がります。','good'));
- $('#analysisAdvice').innerHTML=adv.slice(0,8).join('');
+ $('#analysisAdvice').innerHTML=adv.slice(0,2).join('')+(adv.length>2?'<details class="subdetail"><summary>その他の確認事項（'+(adv.length-2)+'件）</summary>'+adv.slice(2).join('')+'</details>':'');
 }
 function renderQuality(rows){
  const last=rows.at(-1);
@@ -219,6 +242,7 @@ function renderQuality(rows){
 function renderAnalysis(){
  aState();
  const rows=monthsData(),m=rows.find(x=>x.month===monthSelection)||rows.at(-1);
+ monthInsight(rows,m);
  renderMetrics(m,rows);
  renderGoalPosition(rows);
  $('#analysisTrend').innerHTML=monthChart(rows);
