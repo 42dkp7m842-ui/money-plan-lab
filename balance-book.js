@@ -207,7 +207,7 @@ const BalanceBook=(()=>{
    if(baseline!==localStorage.getItem(KEY))return fail(null,'別画面でデータが更新されました。再読み込み後に登録し直してください。');
    localStorage.setItem(KEY,JSON.stringify(next));
   }catch{return fail(null,'保存できませんでした。端末の空き容量とブラウザの保存設定を確認してください。')}
-  state=next;changed=false;renderAll();goto('dashboard');
+  state=next;changed=false;window.dispatchEvent(new Event('money-saved'));renderAll();goto('dashboard');
   const ref=complete&&(date.slice(0,7)!==day().slice(0,7)||date<CFO.shift(day(),-7));
   notice(complete?(ref?'保存しました。基準日が古いため予測は参考値です。':'残高と資金予測を更新しました。'):'残高を保存しました。');
  }

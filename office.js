@@ -284,7 +284,7 @@ const Office=(()=>{
   const rec=`<div class="desk-utilities">${link('usage','カードを更新','cards')}${link('zaim','Zaim取込','csv')}${link('goals','貯金目標','plan')}${link('review','週次・月次レビュー','review')}</div>`;
   const bridge=(m.near||[]).length?`<details id="deskBridge" class="desk-panel"><summary>資金の増減と日別明細</summary>
    <p class="explain">日別の残高と増減要因を確認できます。別口座扱いの貯金はこの内訳の現預金に含みません。</p>${FinancialViz.markup({kind:'liquidity',rows:m.near,reserve:CFO.known(p.reserve)?m.reserve:null,reference:!!m.reasons.length})}</details>`:'';
-  const source=example?'架空の入力例・端末には保存されません':asOf?'残高の確認日 '+asOf.replaceAll('-','/')+'　手入力・端末内保存':'残高の確認日が未登録です';
+  const source=example?'架空の入力例・端末には保存されません':asOf?'残高の確認日 '+asOf.replaceAll('-','/')+'　手入力':'残高の確認日が未登録です';
   q('cfoHome').innerHTML=`${start}${guide}<div id="simpleIncome" ${showIncome?'':'hidden'}>${income}</div>${summary}
    <div class="desk-grid">
    <section class="desk-panel trace-panel" id="forecastDesk"></section>${distribution(b,s)}

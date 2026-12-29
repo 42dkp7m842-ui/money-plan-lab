@@ -24,7 +24,7 @@
    const plans=(state.monthlyPlans||[]).slice(), idx=plans.findIndex(x=>x.month===month);
    if(remove){if(idx>=0){const item={...plans[idx]};delete item.income;if(Object.keys(item).length===1)plans.splice(idx,1);else plans[idx]=item}}
    else if(idx>=0)plans[idx]={...plans[idx],income:n};else plans.push({month,income:n});
-   try{localStorage.setItem(KEY,JSON.stringify({...state,monthlyPlans:plans}))}catch(e){return notice('保存できませんでした。空き容量を確認してください')}
+   try{localStorage.setItem(KEY,JSON.stringify({...state,monthlyPlans:plans}));window.dispatchEvent(new Event('money-saved'));}catch(e){return notice('保存できませんでした。空き容量を確認してください')}
    state.monthlyPlans=plans;incomeMonth='';renderAll();notice(remove?'通常給与に戻しました':'月別の手取り給与を保存しました');
   }
   q('cfoMonthlyIncomeForm').onsubmit=e=>{e.preventDefault();write(false)};
@@ -67,7 +67,7 @@
   function write(remove){const months=scholarshipMonths(from.value,to.value),n=Number(amount.value);if(!months.length||!remove&&(!CFO.known(amount.value)||n>100000000))return notice('期間（最大120か月）と月額を確認してください');
    if(!confirm(months[0]+' ～ '+months.at(-1)+' の奨学金を'+(remove?'通常額に戻しますか？':yen(n)+'/月に変更しますか？')))return;
    const plans=scholarshipPlanUpdate(state.monthlyPlans||[],months,n,remove);
-   try{localStorage.setItem(KEY,JSON.stringify({...state,monthlyPlans:plans}))}catch(e){return notice('保存できませんでした。空き容量を確認してください')}
+   try{localStorage.setItem(KEY,JSON.stringify({...state,monthlyPlans:plans}));window.dispatchEvent(new Event('money-saved'));}catch(e){return notice('保存できませんでした。空き容量を確認してください')}
    state.monthlyPlans=plans;scholarshipDraft={from:from.value,to:to.value,amount:remove?Number(state.settings.scholarship)||0:n};renderAll();notice(remove?'通常返済額に戻しました':'奨学金の返済計画を保存しました');
   }
   form.onsubmit=e=>{e.preventDefault();write(false)};q('scholarshipReset').onclick=()=>write(true);
@@ -129,8 +129,8 @@
   let h;try{h=JSON.parse(localStorage.getItem('money-plan-lab-hold-v1')||'null')}catch{}
   q('cfoHoldStatus').textContent=h&&Number.isFinite(h.until)?h.item+' / '+yen(h.price)+' ／ '+(Date.now()>=h.until?'48時間経過：再検討できます':'再検討 '+new Date(h.until).toLocaleString('ja-JP')):'保留中の購入候補はありません。';
  }
- q('cfoHoldForm').onsubmit=e=>{e.preventDefault();const item=q('cfoHoldName').value.trim(),amount=q('cfoHoldAmount').value;if(!item||!CFO.known(amount))return notice('候補名と購入額を確認してください');if(localStorage.getItem('money-plan-lab-hold-v1')&&!confirm('現在の候補を置き換えますか？'))return;try{localStorage.setItem('money-plan-lab-hold-v1',JSON.stringify({item,price:+amount,until:Date.now()+48*3600000}));e.target.reset();renderHold();notice('購入候補を保留しました')}catch{notice('保存できませんでした')}};
- q('cfoHoldClear').onclick=()=>{if(confirm('保留候補を解除しますか？')){localStorage.removeItem('money-plan-lab-hold-v1');renderHold()}};
+ q('cfoHoldForm').onsubmit=e=>{e.preventDefault();const item=q('cfoHoldName').value.trim(),amount=q('cfoHoldAmount').value;if(!item||!CFO.known(amount))return notice('候補名と購入額を確認してください');if(localStorage.getItem('money-plan-lab-hold-v1')&&!confirm('現在の候補を置き換えますか？'))return;try{localStorage.setItem('money-plan-lab-hold-v1',JSON.stringify({item,price:+amount,until:Date.now()+48*3600000}));window.dispatchEvent(new Event('money-saved'));e.target.reset();renderHold();notice('購入候補を保留しました')}catch{notice('保存できませんでした')}};
+ q('cfoHoldClear').onclick=()=>{if(confirm('保留候補を解除しますか？')){localStorage.removeItem('money-plan-lab-hold-v1');window.dispatchEvent(new Event('money-saved'));renderHold()}};
  let editInst=null;
  function renderInstallments(){
   const items=Array.isArray(p().installments)?p().installments:[];

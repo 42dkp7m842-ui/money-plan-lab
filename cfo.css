@@ -788,3 +788,24 @@ body #office {max-width:none;display:block;line-height:1.58;font-family:-apple-s
 #office .budget-usage{display:grid;gap:8px;font-weight:550;font-size:.95rem;color:var(--accent)}
 #office .budget-usage.loss{color:var(--red)}
 #office .budget-usage progress{accent-color:currentColor;width:100%;height:14px}
+
+/* 4.2 | Cloud sync */
+#office #moneySync{scroll-margin-top:16px}
+#office #moneySync .desk-heading{margin-bottom:4px}
+#office #cloudStatus{font-size:.84rem;color:var(--accent);font-weight:550}
+#office #cloudStatus.loss,#office #syncBar.loss{color:var(--red)}
+#office #syncBar{margin:-12px 0 8px;min-height:36px;font-size:.835rem;padding:0 4px}
+#office #moneySync .input-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:15px 0}
+#office #moneySync .field{min-width:0}
+#office #moneySync .field input{font-size:16px;min-height:46px}
+#office #moneySync .btn{white-space:normal}
+#office #moneySync details{margin-top:16px}
+#office #moneySync summary{cursor:pointer;font-size:.875rem;padding:12px 0 4px}
+#office #cloudChoices{margin:14px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#office .sync-choice{display:grid;gap:10px;background:var(--report-inset);padding:16px;border-radius:7px;align-content:start}
+#office .sync-choice span{font-size:.86rem;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:660px){
+ #office #moneySync .input-grid,#office #cloudChoices{grid-template-columns:1fr}
+ #office #moneySync .btn{width:100%}
+}
+

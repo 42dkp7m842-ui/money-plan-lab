@@ -146,7 +146,7 @@ function budgetEditor(rows){
  const a=aState(),cats=[...new Set([...Object.keys(a.categoryBudgets),...rows.flatMap(m=>Object.keys(m.categories||{}))])].sort();
  if(!cats.length){$('#analysisBudgetEditor').innerHTML='<p class="analysis-note">カテゴリがありません。まずZaim CSVを取り込んでください。</p>';return}
  const container=$('#analysisBudgetEditor');
- container.innerHTML='<div class="analysis-budget-form"><strong>カテゴリ別の月予算（円）</strong><p class="analysis-note">空欄は予算なし。入力した予算はこの端末内だけに保存されます。Zaimの履歴自体は変更しません。</p>'+
+ container.innerHTML='<div class="analysis-budget-form"><strong>カテゴリ別の月予算（円）</strong><p class="analysis-note">空欄は予算なし。予算もクラウド同期の対象です。Zaimの履歴自体は変更しません。</p>'+
  cats.map((name,i)=>'<label class="analysis-budget-row"><span>'+esc(name)+'</span><input data-budget-index="'+i+'" type="number" min="0" max="1000000000" step="1000" placeholder="未設定" value="'+(a.categoryBudgets[name]??'')+'"></label>').join('')+
  '<div class="form-actions"><button class="btn teal" type="button" id="analysisSaveBudgets">予算を保存</button><button class="btn alt" type="button" id="analysisCancelBudgets">閉じる</button></div></div>';
  $('#analysisSaveBudgets').addEventListener('click',()=>{
