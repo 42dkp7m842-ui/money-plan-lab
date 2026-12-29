@@ -37,4 +37,46 @@ assert.equal(V.bridge(cb,single,'free')[0].amount,2000);
 assert.ok(!V.render({...cb,rows:single},60,'free').match(/NaN|Infinity/));
 assert.ok(V.render(cb,60,'free').includes('data-fv-bridge'));
 assert.ok(V.render(cb,60,'free').includes('時系列ではありません'));
+
+// Verify true knots and continuous slopes at irregularly spaced dates, including
+// flat balances, jumps through zero and both types of turning point.
+function assertMonotone(points){
+ const d=V.curve(points);
+ assert.ok(d.startsWith('M'+points[0].join(' ')));
+ const segments=d.split('C').slice(1);
+ assert.equal(segments.length,points.length-1);
+ let previous;
+ segments.forEach((seg,i)=>{
+  const [a,b,c,e,x,y]=seg.split(' ').map(Number),[x0,y0]=points[i];
+  assert.deepEqual([x,y],points[i+1]);
+  assert.ok(a>x0&&c>a&&x>c);
+  if(previous!==undefined)assert.ok(Math.abs(previous-(b-y0)/(a-x0))<1e-5,'continuous tangent');
+  previous=(y-e)/(x-c);
+  for(let j=0;j<=100;j++){
+   const u=j/100,t=1-u;
+   const v=t**3*y0+3*t*t*u*b+3*t*u*u*e+u**3*y;
+   assert.ok(v>=Math.min(y,y0)-1e-7&&v<=Math.max(y,y0)+1e-7,'no overshoot');
+  }
+ });
+}
+assertMonotone([[0,8],[1,8],[2,-9],[3,-9],[15,14],[16,200],[44,20],[71,0]]);
+assertMonotone([[0,3],[.4,0],[6,-89],[20,-100],[21,50],[30,50]]);
+assertMonotone([[0,0],[100,0]]);
+assert.equal(V.curve([]),'');
+assert.equal(V.curve([[10,-9]]),'M10 -9');
+const gap=V.trend([[1,5],[2,4],null,[4,1],[5,-4]],0);
+assert.ok(gap.includes('fv-wash')&&gap.includes('M4 1'));
+assert.equal(gap.match(/class="fv-line fv-main" d="([^"]+)"/)[1].split('C').length,3);
+const lone=V.trend([[1,6],[1,2],[2,0],[3,NaN],[4,2]],0);
+assert.ok(lone.includes('fv-single')&&!/NaN|Infinity/.test(lone));
+assert.notEqual(V.trend([[1,1],[2,3]],0).match(/id="([^"]+)"/)[1],V.trend([[1,1],[2,3]],0).match(/id="([^"]+)"/)[1]);
+const dates=[{date:'2026-01-01',net:-8000},{date:'2026-01-02',net:20000},{date:'2026-12-15',net:11000},{date:'2026-12-16',net:12000}];
+const netPlot=V.plot({kind:'net'},dates,'free',1);
+assert.equal((netPlot.match(/data-fv-point/g)||[]).length,4);
+assert.ok(netPlot.includes('fv-selected')&&netPlot.includes('fv-wash'));
+assert.ok(!netPlot.includes('>01/02<')&&!netPlot.includes('>12/15<'));
+assert.ok(V.plot({kind:'net'},dates.slice(0,1),'free').includes('fv-single'));
+assert.ok(!V.plot(monthly,monthly.rows,'free').includes('fv-line'));
+assert.equal(V.plot({kind:'strategy'},months,'free').match(/class="fv-line fv-main" d="([^"]+)"/)[1].split('C').length,36);
+
 console.log('PASS: FinancialViz regression suite');

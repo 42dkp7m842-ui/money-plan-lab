@@ -14,6 +14,68 @@ const FinancialViz=(()=>{
   const lo=Math.floor(a/step)*step,hi=Math.max(lo+step,Math.ceil(b/step)*step);
   return {lo,hi,step};
  };
+
+ // Connect samples with a shape-preserving cubic. Equal values and reversals
+ // have horizontal tangents. Time intervals need not be evenly spaced.
+ function curve(points){
+  if(!points.length)return '';
+  const widths=[],slopes=[];
+  for(let i=1;i<points.length;i++){
+   const dx=points[i][0]-points[i-1][0];
+   widths.push(dx);
+   slopes.push(dx>0?(points[i][1]-points[i-1][1])/dx:0);
+  }
+  const tangent=i=>{
+   if(i===0)return slopes[0]||0;
+   if(i===slopes.length)return slopes[i-1]||0;
+   const a=slopes[i-1],b=slopes[i];
+   if(a*b<=0)return 0;
+   const w=2*widths[i]+widths[i-1],v=widths[i]+2*widths[i-1];
+   return (w+v)/(w/a+v/b);
+  };
+  let d='M'+points[0].join(' ');
+  for(let i=1;i<points.length;i++){
+   const [x0,y0]=points[i-1],[x1,y1]=points[i],h=widths[i-1]/3;
+   if(h<=0){d+='M'+x1+' '+y1;continue}
+   d+='C'+[x0+h,y0+h*tangent(i-1),x1-h,y1-h*tangent(i),x1,y1].join(' ');
+  }
+  return d;
+ }
+
+ // Reuse the identical curve for the stroke and its wash. Never join a gap
+ // or interpolate across two records with the same timestamp.
+ let nextWash=0;
+ function trend(points,baseline,tone='main',shade=true){
+  const runs=[];
+  let run=null;
+  for(const point of points){
+   if(!point||!finite(point[0])||!finite(point[1])){run=null;continue}
+   if(!run||point[0]<=run.at(-1)[0]){run=[];runs.push(run)}
+   run.push(point);
+  }
+  let paths='',area='',dots='',top=baseline,bottom=baseline;
+  for(const part of runs){
+   const [start,y]=part[0];
+   if(part.length===1){
+    dots+=`<circle class="fv-single fv-${tone}" cx="${start}" cy="${y}" r="2.8"/>`;
+    continue;
+   }
+   const d=curve(part);
+   paths+=d;
+   if(shade){
+    for(const [,v] of part){top=Math.min(top,v);bottom=Math.max(bottom,v)}
+    area+=d+`L${part.at(-1)[0]} ${baseline}H${start}Z`;
+   }
+  }
+  let wash='';
+  if(area&&top<bottom){
+   const id='mpl-wash-'+(++nextWash),zero=(baseline-top)/(bottom-top);
+   const stop=(at,opacity)=>`<stop offset="${at}" stop-color="var(--report-line)" stop-opacity="${opacity}"/>`;
+   wash=`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${top}" y2="${bottom}">${top<baseline?stop(0,.16):''}${stop(zero,.005)}${bottom>baseline?stop(1,.14):''}</linearGradient></defs><path class="fv-wash" d="${area}" fill="url(#${id})"/>`;
+  }
+  return wash+(paths?`<path class="fv-line fv-${tone}" d="${paths}"/>`:'')+dots;
+ }
+
  function rowsFor(c,period){
   const rows=(c.rows||[]).filter(r=>r&&label(r));
   if(c.kind==='liquidity'&&period===30&&rows.length){const start=dateNum(rows[0]);return rows.filter(r=>dateNum(r)-start<=30*86400000)}
@@ -58,14 +120,14 @@ const FinancialViz=(()=>{
  function bridgePlot(c,rows,mode,selected=null){
   const bars=bridge(c,rows,mode);if(!bars.length)return '<p class="note">予測残高が未確認です。</p>';
   const {lo,hi,step}=bounds(bars.flatMap(b=>[b.from,b.to])),L=41,R=397,T=27,B=174,W=410,H=205;
-  const y=v=>B-(v-lo)*(B-T)/(hi-lo),slot=(R-L)/bars.length,bw=Math.min(35,slot*.58),x=i=>L+slot*(i+.5);
+  const y=v=>B-(v-lo)*(B-T)/(hi-lo),slot=(R-L)/bars.length,bw=Math.min(30,slot*.54),x=i=>L+slot*(i+.5);
   const unit=v=>new Intl.NumberFormat('ja-JP',{maximumFractionDigits:4}).format(v/10000);
   const tick=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>lo+i*step).map(v=>'<line class="fv-grid'+(v===0?' fv-zero':'')+'" x1="'+L+'" x2="'+R+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-7)+'" y="'+(y(v)+3)+'" text-anchor="end">'+esc(unit(v))+'</text>').join('');
   const pieces=bars.map((b,i)=>{
    const top=y(Math.max(b.from,b.to)),height=Math.abs(y(b.from)-y(b.to)),tone=b.key==='total'?'total':b.amount>=0?'gain':'loss';
    const value=(b.key!=='total'&&b.amount>0?'+':'')+unit(b.amount);
    return (i<bars.length-1?'<line class="bridge-link" x1="'+(x(i)+bw/2)+'" x2="'+(x(i+1)-bw/2)+'" y1="'+y(b.to)+'" y2="'+y(b.to)+'"/>':'')+
-   (height===0?'<line class="bridge-empty" x1="'+(x(i)-bw/2)+'" x2="'+(x(i)+bw/2)+'" y1="'+y(b.to)+'" y2="'+y(b.to)+'"/>':'<rect class="bridge-bar bridge-'+tone+(selected===i?' bridge-active':'')+'" x="'+(x(i)-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+height+'"/>')+
+   (height===0?'<line class="bridge-empty" x1="'+(x(i)-bw/2)+'" x2="'+(x(i)+bw/2)+'" y1="'+y(b.to)+'" y2="'+y(b.to)+'"/>':'<rect rx="1.7" class="bridge-bar bridge-'+tone+(selected===i?' bridge-active':'')+'" x="'+(x(i)-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+height+'"/>')+
    '<text class="bridge-number" x="'+x(i)+'" y="'+(top-6)+'" text-anchor="middle">'+esc(value)+'</text><text class="bridge-label" x="'+x(i)+'" y="192" text-anchor="middle">'+esc(b.name)+'</text>';
   }).join('');
   const hits=bars.map((b,i)=>'<rect class="fv-hit" data-fv-bridge="'+i+'" x="'+(L+i*slot)+'" y="0" width="'+slot+'" height="'+H+'"><title>'+esc(b.name+' '+signed(b.amount))+'</title></rect>').join('');
@@ -88,21 +150,29 @@ const FinancialViz=(()=>{
   const dates=rows.map(dateNum),span=dates.at(-1)-dates[0],calendar=c.kind!=='monthly'&&span>0&&dates.every(finite);
   const x=i=>c.kind==='monthly'?L+(i+.5)*(R-L)/Math.max(1,n):n===1?(L+R)/2:calendar?L+(dates[i]-dates[0])*(R-L)/span:L+i*(R-L)/(n-1);
   const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>lo+i*step).map(v=>'<line class="fv-grid'+(v===0?' fv-zero':'')+'" x1="'+L+'" x2="'+R+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+esc(new Intl.NumberFormat('ja-JP',{maximumFractionDigits:4}).format(v/10000))+'</text>').join('');
-  const tickIds=[...new Set([0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1])];
-  const axes=tickIds.map((i,j)=>'<text x="'+x(i)+'" y="184" text-anchor="'+(n===1?'middle':j===0?'start':j===tickIds.length-1?'end':'middle')+'">'+esc(short(rows[i]))+'</text>').join('');
-  const path=s=>{let started=false;return rows.map((r,i)=>{if(!finite(r[s.key])){started=false;return ''}const p=(started?'L':'M')+x(i).toFixed(2)+' '+y(r[s.key]).toFixed(2);started=true;return p}).join(' ')};
-  let marks='';
-  if(c.kind==='monthly'){
-   const bw=Math.min(19,(R-L)/Math.max(n,1)*.31);
-   marks=rows.map((r,i)=>series.map((s,j)=>finite(r[s.key])?'<rect class="fv-bar fv-'+s.tone+'" x="'+(x(i)+(j?1:-bw-1))+'" y="'+Math.min(y(0),y(r[s.key]))+'" width="'+bw+'" height="'+Math.abs(y(0)-y(r[s.key]))+'" rx="1"/>':'').join('')).join('');
-  }else{
-   marks=series.map(s=>'<path class="fv-line fv-'+s.tone+'" d="'+path(s)+'"/>').join('');
-   if(c.kind==='liquidity'&&mode==='free'&&reserve!==null)marks+=rows.map((r,i)=>finite(r.low)&&r.low<reserve?'<circle class="fv-risk-dot" cx="'+x(i)+'" cy="'+y(r.low)+'" r="2.7"/>':'').join('');
+  // Snapshot dates can cluster within a few days. Leave room for every label.
+  const tickIds=[0];
+  for(let j=1;j<3;j++){
+   const i=Math.round((n-1)*j/3);
+   if(x(i)-x(tickIds.at(-1))>54&&x(n-1)-x(i)>54)tickIds.push(i);
   }
-  const active=Number.isInteger(selected)?rows[selected]:null,points=series.map(s=>finite(active?.[s.key])?'<circle class="fv-selected fv-'+s.tone+'" cx="'+x(selected)+'" cy="'+y(active[s.key])+'" r="3.5"/>':'').join('');
+  if(n>1)tickIds.push(n-1);
+  const axes=tickIds.map((i,j)=>'<text x="'+x(i)+'" y="184" text-anchor="'+(n===1?'middle':j===0?'start':j===tickIds.length-1?'end':'middle')+'">'+esc(short(rows[i]))+'</text>').join('');
+  const barWidth=Math.min(16,(R-L)/Math.max(n,1)*.30),barX=(i,j)=>x(i)+(j?1:-1)*(barWidth+2)/2;
+  const bars=c.kind==='monthly';
+  const marks=series.map((s,j)=>{
+   if(!bars)return trend(rows.map((r,i)=>finite(r[s.key])?[x(i),y(r[s.key])]:null),y(0),s.tone);
+   return rows.map((r,i)=>finite(r[s.key])?`<rect class="fv-bar fv-${s.tone}" x="${barX(i,j)-barWidth/2}" y="${Math.min(y(0),y(r[s.key]))}" width="${barWidth}" height="${Math.abs(y(0)-y(r[s.key]))}" rx="1.5"/>`:'').join('');
+  }).join('');
+  const active=Number.isInteger(selected)?rows[selected]:null;
+  const points=series.map((s,j)=>{
+   if(!finite(active?.[s.key]))return '';
+   const cx=bars?barX(selected,j):x(selected);
+   return `<circle class="fv-selected fv-${s.tone}" cx="${cx}" cy="${y(active[s.key])}" r="${bars?2.5:3.3}"/>`;
+  }).join('');
   const zone=reserve===null?'':'<line class="fv-reserve" x1="'+L+'" x2="'+R+'" y1="'+y(reserve)+'" y2="'+y(reserve)+'"/>';
   const targets=rows.map((r,i)=>{const left=i===0?L:(x(i-1)+x(i))/2,right=i===n-1?R:(x(i)+x(i+1))/2;return '<rect class="fv-hit" data-fv-point="'+i+'" x="'+left+'" y="'+T+'" width="'+Math.max(0,right-left)+'" height="'+(B-T)+'"><title>'+esc(label(r))+'</title></rect>'}).join('');
-  return '<svg class="fv-plot" viewBox="0 0 410 '+H+'" role="img" aria-label="'+esc(series.map(s=>s.name).join('・')+'の推移。下の明細でも数値を確認できます。')+'"><text x="8" y="11">万円</text>'+zone+ticks+marks+(active?'<line class="fv-cursor" x1="'+x(selected)+'" x2="'+x(selected)+'" y1="'+T+'" y2="'+B+'"/>':'')+points+axes+targets+'</svg><div class="fv-legend">'+series.map(s=>'<span><i class="fv-key fv-'+s.tone+'"></i>'+esc(s.name)+'</span>').join('')+(reserve===null?'':'<span><i class="fv-key fv-threshold"></i>最低確保資金 '+money(reserve)+'</span>')+'</div>';
+  return '<svg class="fv-plot'+(bars?' fv-columns':'')+'" viewBox="0 0 410 '+H+'" role="img" aria-label="'+esc(series.map(s=>s.name).join('・')+'の推移。下の明細でも数値を確認できます。')+'"><text x="8" y="11">万円</text>'+ticks+marks+zone+(active?'<line class="fv-cursor" x1="'+x(selected)+'" x2="'+x(selected)+'" y1="'+T+'" y2="'+B+'"/>':'')+points+axes+targets+'</svg><div class="fv-legend">'+series.map(s=>'<span><i class="fv-key fv-'+s.tone+'"></i>'+esc(s.name)+'</span>').join('')+(reserve===null?'':'<span><i class="fv-key fv-threshold"></i>最低確保資金 '+money(reserve)+'</span>')+'</div>';
  }
  function options(items,value){return items.map(([v,l])=>'<option value="'+esc(v)+'"'+(String(v)===String(value)?' selected':'')+'>'+esc(l)+'</option>').join('')}
  function summary(c,rows,mode){
@@ -175,6 +245,6 @@ const FinancialViz=(()=>{
   const bar=(name,value,tone)=>'<div class="fv-bs-row"><div><span>'+name+'</span><strong>'+money(value)+'</strong></div><div class="fv-bs-track"><span class="fv-bs-'+tone+'" style="width:'+Math.max(0,Math.min(100,value/scale*100))+'%"></span></div></div>';
   return '<div class="fv-balance"><div class="fv-bs-total"><small>NET ASSETS / 純資産（登録分）</small><strong class="'+(net<0?'fv-risk':'')+'">'+money(net)+'</strong><span>'+ (net<0?'登録負債が登録資産を上回っています。':'登録資産から登録負債を控除した金額です。')+'</span></div>'+bar('資産合計',assets,'assets')+bar('負債合計',liabilities,'liabilities')+'<div class="fv-bs-ratio"><span>負債 ÷ 資産</span><strong>'+(assets>0?(liabilities/assets*100).toFixed(1)+'%':'算出不可')+'</strong></div><p class="hint">2本の棒は同じ金額尺度。'+(p.estimate?'カード未払額は推定。':'')+(p.bs?.studentPrincipal==null?'奨学金元本未登録。':'')+'登録値のみを表示しています。</p></div>';
  }
- return {markup,render,plot,rowsFor,defaultIndex,balance,bounds,bridge};
+ return {markup,render,plot,rowsFor,defaultIndex,balance,bounds,bridge,curve,trend};
 })();
 if(typeof module==='object'&&module.exports)module.exports=FinancialViz;

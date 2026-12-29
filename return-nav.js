@@ -18,6 +18,7 @@
   document.body.append(host);
   const button = shadow.querySelector('button');
   const root = document.scrollingElement;
+  const dock = document.querySelector('#office > .tabs > .dock-return');
   const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
   const activeLayer = 'dialog[open],[aria-modal="true"],.modal-overlay,.modal-backdrop,.modal-layer,.drawer-wrap,#exam-submit:not(:disabled),#timerFace,#flashcard,.cardface,.quiz-card,.review-card,[data-act="mode"].active';
   const controls = 'button,a[href],input,textarea,select,summary,[role="button"],[contenteditable="true"]';
@@ -30,6 +31,13 @@
     if (!region.isConnected || !visible(region)) region = root;
     const target = document.getElementById('dailyOpsTitle');
     const steps = target && visible(target);
+    if (dock && visible(dock)) {
+      // Keep the mobile action inside the tab bar, away from balances.
+      button.hidden = true;
+      const atTop = region.scrollTop < 1 && root.scrollTop < 1;
+      if (dock.disabled !== atTop) dock.disabled = atTop;
+      return;
+    }
     const editing = document.activeElement?.matches('input:not([type=button]):not([type=checkbox]),textarea,select,[contenteditable="true"]');
     if (editing || Array.from(document.querySelectorAll(activeLayer)).some(visible)
         || (!steps && region.scrollTop < 8 && root.scrollTop < 8)
@@ -58,6 +66,10 @@
       for (const x of [base.left+1,(base.left+base.right)/2,base.right-1]) {
         for (const y of [bottom-1,bottom-base.height/2,bottom-base.height+1]) {
           const hit = document.elementsFromPoint(x,y).find(el => el !== host);
+          if (hit?.closest('.projection-block,.trace-info,.asset-list,.fv-graph,.fv-detail,.key-strip')) {
+            button.hidden = true;
+            return;
+          }
           let obstacle = hit?.closest(controls);
           for (let el=hit; el && el!==document.body; el=el.parentElement) {
             const pos = getComputedStyle(el).position;
@@ -77,13 +89,15 @@
     else if (event.target instanceof Element && event.target.scrollHeight>event.target.clientHeight) region=event.target;
     schedule();
   }, {capture:true,passive:true});
-  button.addEventListener('click', event => {
+  function returnToTop(event) {
     event.stopPropagation();
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     const target=document.getElementById('dailyOpsTitle');
     if (target && visible(target)) target.scrollIntoView({behavior,block:'start'});
     else (region.scrollTop ? region : root).scrollTo({top:0,behavior});
-  });
+  }
+  button.addEventListener('click', returnToTop);
+  dock?.addEventListener('click', returnToTop);
   new MutationObserver(records => {
     if (records.some(record=>record.target!==host)) schedule();
   }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,

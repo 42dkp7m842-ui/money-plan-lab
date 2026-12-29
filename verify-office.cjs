@@ -72,6 +72,27 @@ for(const [,src] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new Fu
 const cached=vm.runInNewContext(sw.match(/const files=(\[.*\]);/)[1]);
 for(const path of cached)assert.ok(fs.existsSync(path.split('?')[0]),path);
 for(const [,path] of html.matchAll(/<script\b[^>]*src="([^"]+)"/g))assert.ok(cached.includes(path),path);
-assert.ok(html.includes('money_plan_lab_v1')&&html.includes('2026年12月30日')&&html.includes('CFO 4.0'));
+assert.ok(html.includes('money_plan_lab_v1')&&html.includes('2026年12月30日')&&html.includes('CFO 4.1'));
 assert.equal(JSON.parse(read('manifest.webmanifest')).start_url,'./index.html');
+
+for(const monthly of [true,false]){
+ const samples=monthly?standard.rows.slice(0,12).map(r=>({cash:r.cash,free:r.free,low:r.minFree,label:r.month})):standard.near.map(r=>({cash:r.cash,free:r.free,low:r.low,label:r.date}));
+ const before=JSON.stringify(samples);
+ const markup=Office.lineChart(samples,{reserve:standard.reserve,monthly});
+ const paths=[...markup.matchAll(/class="fv-line fv-\w+" d="([^"]+)"/g)];
+ assert.equal(paths.length,2);
+ for(const [,path] of paths)assert.equal(path.split('C').length,samples.length);
+ const input=markup.match(/class="trace-select" [^>]+/)[0];
+ const active=monthly?11:standard.near.indexOf(standard.lowest);
+ assert.ok(input.includes('value="'+active+'"'));
+ assert.ok(input.includes(samples[active].label.replaceAll('-','/')));
+ assert.ok(markup.includes('data-move="-1"')&&markup.includes('data-move="1"')&&markup.includes('lowest-dot'));
+ assert.ok(markup.includes('fv-wash')&&!/NaN|Infinity|undefined/.test(markup));
+ assert.equal(JSON.stringify(samples),before);
+}
+assert.ok(Office.lineChart([{cash:0,free:-10,low:-20,label:day}],{reserve:0}).includes('lowest-dot risk'));
+assert.ok(!Office.compare(standard,altered).includes('lowest-dot'));
+assert.ok(html.includes('グラフの読み方')&&html.includes('CFO 4.1（v33）')&&sw.includes('moneyplanlab-v33'));
+assert.ok(cached.includes(html.match(/href="(\.\/cfo\.css[^"]+)"/)[1]));
+
 console.log('PASS: balances, legacy accounts, cards, forecasts, calendar comparisons, guide and PWA assets');

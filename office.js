@@ -30,7 +30,7 @@ const Office=(()=>{
  const diff=n=>(n>0?'+':'')+yenText(n);
  const link=(dest,text,ico='',classes='')=>`<button type="button" class="desk-action ${classes}" data-jump="${dest}">${ico?icon(ico):''}${text}</button>`;
  const heading=(title,side='')=>`<div class="desk-heading"><h2>${title}</h2>${side}</div>`;
- let period=60,demoHidden=false;
+ let period=12,demoHidden=false;
  function sample(today){
   // Isolated illustration only. Never passed to a form, localStorage or an export.
   const x={settings:{cash:582000,savingsBalance:332000,salary:304000,salaryDay:24,debt:169000,
@@ -117,10 +117,10 @@ const Office=(()=>{
   const rings=slices.map(([,value,color])=>{
    if(!total||!value)return '';
    const part=value/total*100,at=offset;offset+=part;
-   return `<circle cx="60" cy="60" r="51" pathLength="100" stroke="${color}" stroke-dasharray="${Math.max(part*.75,part-(part===100?0:.48))} 100" stroke-dashoffset="${-at}"/>`;
+   return `<circle cx="60" cy="60" r="51" pathLength="100" stroke="${color}" stroke-dasharray="${Math.max(part*.82,part-(part===100?0:.65))} 100" stroke-dashoffset="${-at}"/>`;
   }).join('');
   return `<section class="desk-panel mix-panel">${heading('資産の内訳',link('analysis','財務分析'))}
-   <div class="asset-ring"><svg viewBox="0 0 120 120" fill="none" stroke-width="13" aria-hidden="true"><circle cx="60" cy="60" r="51" stroke="var(--line)"/>${rings}</svg>
+   <div class="asset-ring"><svg viewBox="0 0 120 120" fill="none" stroke-width="9" aria-hidden="true"><circle cx="60" cy="60" r="51" stroke="${total?'var(--paper)':'var(--line)'}"/>${rings}</svg>
    <div><small>資産合計</small><strong>${amt(total)}</strong></div></div>
    <div class="asset-list">${slices.map(([label,n,color])=>`<div><i style="background:${color}"></i>${label}<b>${amt(n)}</b><span>${total?(n/total*100).toFixed(1)+'%':'—'}</span></div>`).join('')}</div>
    ${b.overdraft?'<p class="explain">マイナス残高は負債に計上しています。</p>':''}
@@ -131,56 +131,67 @@ const Office=(()=>{
   const rows=monthly?m.rows.slice(0,12):(m.near||[]).filter(d=>d.date<=CFO.shift(CFO.day(new Date()),n));
   return rows.map(r=>({label:monthly?r.month:r.date,cash:r.cash+separate,free:r.free,low:monthly?r.minFree:r.low,date:monthly?r.minFreeDate:r.date,events:r.events}));
  }
- const labelY=v=>Math.abs(v)>=1e8?Number((v/1e8).toFixed(2))+'億':Math.abs(v)>=10000&&v%1000===0?Number((v/10000).toFixed(1))+'万':v.toLocaleString('ja-JP');
+ const labelY=v=>Math.abs(v)>=1e8?Number((v/1e8).toFixed(3))+'億':Math.abs(v)>=10000&&v%1000===0?Number((v/10000).toFixed(1))+'万':v.toLocaleString('ja-JP');
  function lineChart(rows,options={}){
   if(!rows.length)return '';
-  const {reserve=null,monthly=false,compare=false}=options;
+  const {reserve=null,monthly=false,compare=false,reference=false}=options;
   const vals=rows.flatMap(r=>[r.cash,r.free,r.low]).filter(Number.isFinite);
   if(Number.isFinite(reserve))vals.push(reserve);
   const {lo,hi,step}=FinancialViz.bounds(vals);
-  const y=n=>(hi-n)/(hi-lo)*100,x=i=>100*i/Math.max(1,rows.length-1);
-  const path=key=>rows.map((r,i)=>(i?(monthly?'L':'H'):'M')+x(i)+(i&&!monthly?'V':' ')+y(r[key])).join('');
-  const floor=y(0);
+  const y=n=>(hi-n)/(hi-lo)*100,x=i=>rows.length===1?50:100*i/(rows.length-1);
   const lowest=rows.reduce((n,r,i)=>r.low<rows[n].low?i:n,0);
   let grid='';
   for(let v=lo;v<=hi+step*.001;v+=step){
-   grid+=`<div class="gridmark" style="top:${y(v)}%"><span>${labelY(Number(v.toFixed(3)))}</span></div>`;
+   grid+=`<div class="gridmark${v===0?' zero':''}" style="top:${y(v)}%"><span>${labelY(Number(v.toFixed(3)))}</span></div>`;
   }
-  const line=(key,color)=>`<path d="${path(key)}" fill="none" stroke="${color}" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
-  const labels=Array.from(new Set(Array.from({length:5},(_,i)=>Math.round(i*(rows.length-1)/4))));
-  const first=compare?'標準計画':'現預金合計',second=compare?'変更案':'自由残高';
-  const displayIndex=compare?rows.length-1:lowest;
+  const line=(key,tone)=>FinancialViz.trend(rows.map((r,i)=>[x(i),y(r[key])]),y(0),tone,tone==='main');
+  const labels=monthly?rows.map((_,i)=>i):Array.from(new Set(Array.from({length:5},(_,i)=>Math.round(i*(rows.length-1)/4))));
+  const displayIndex=compare||monthly?rows.length-1:lowest;
+  const current=rows[displayIndex],warning=reserve!=null&&rows[lowest].low<reserve;
+  const arrow=(step,title)=>`<button type="button" class="trace-step" data-move="${step}" aria-label="${title}" ${!rows[displayIndex+step]?'disabled':''}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${step<0?'M10 3 5 8l5 5':'M6 3l5 5-5 5'}"/></svg></button>`;
   return `<div class="projection-block" data-comp="${compare}" data-series="${esc(JSON.stringify(rows.map(({events,...point})=>point)))}">
-   <div class="desk-legend"><span>${first}</span><span>${second}</span>${reserve!=null?'<span>予備資金</span>':''}</div>
+   <div class="trace-head">
+    <div class="trace-values" aria-live="polite" aria-atomic="true">${traceText(current,compare)}</div>
+    <div class="trace-nav">
+     <span>${reference?'参考値 · ':''}${monthly?'月末予測':'日末予測'}</span>
+     <div>${arrow(-1,monthly?'前の月':'前の日')}<time>${esc(current.label.replaceAll('-','/'))}</time>${arrow(1,monthly?'次の月':'次の日')}</div>
+    </div>
+   </div>
    <div class="plot-wrap"><div class="desk-plot">
    ${grid}
    ${Number.isFinite(reserve)?`<div class="limit-line" style="top:${y(reserve)}%"></div>`:''}
    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-   <path d="${path('free')}L100 ${floor}H0Z" fill="var(--tint)" opacity=".7"/>
-   ${line('cash','var(--blue)')}${line('free','var(--pine)')}</svg>
-   ${!compare?`<i aria-hidden="true" class="lowest-dot" style="left:${x(lowest)}%;top:${y(rows[lowest].low)}%"></i>`:''}
+   ${line('cash','main')}${line('free','secondary')}</svg>
+   ${!compare?`<i aria-hidden="true" class="lowest-dot${warning?' risk':''}" style="left:${x(lowest)}%;top:${y(rows[lowest].low)}%"></i>`:''}
    <div class="trace-line" style="left:${x(displayIndex)}%"></div>
-   ${['free','cash'].map(key=>`<i class="end-dot ${key}" style="left:${x(displayIndex)}%;top:${y(rows[displayIndex][key])}%"></i>`).join('')}
-   ${labels.map((i,j)=>`<span class="x-tick" style="left:${x(i)}%">${monthly?Number(rows[i].label.slice(-2))+'月':md(rows[i].label)}</span>`).join('')}
-   <input type="range" class="trace-select" aria-label="${monthly?'月':'日付'}を選択" min="0" max="${rows.length-1}" value="${displayIndex}" data-lo="${lo}" data-hi="${hi}">
+   ${['cash','free'].map(key=>`<i class="end-dot ${key}" style="left:${x(displayIndex)}%;top:${y(current[key])}%"></i>`).join('')}
+   ${labels.map(i=>`<span class="x-tick${monthly&&i%3!==0&&i!==rows.length-1?' minor':''}" style="left:${x(i)}%">${monthly?Number(rows[i].label.slice(-2))+'月':md(rows[i].label)}</span>`).join('')}
+   <input type="range" class="trace-select" aria-label="${monthly?'月':'日付'}を選択" aria-valuetext="${esc(traceLabel(current,compare))}" min="0" max="${rows.length-1}" value="${displayIndex}" data-lo="${lo}" data-hi="${hi}">
    </div></div>
-   <div class="trace-values" aria-live="polite">${traceText(rows[displayIndex],compare)}</div>
   </div>`;
  }
+ function traceLabel(row,compare){
+  return `${row.label.replaceAll('-','/')}、${compare?'標準計画':'現預金合計'} ${amt(row.cash)}、${compare?'変更案':'自由残高'} ${amt(row.free)}`;
+ }
  function traceText(row,compare){
-  return `<span>${esc(row.label.replaceAll('-','/'))}</span><span>${compare?'標準':'現預金'} <b>${amt(row.cash)}</b></span><span>${compare?'変更案':'自由残高'} <b>${amt(row.free)}</b></span>`;
+  return `<time class="fv-sr">${esc(row.label.replaceAll('-','/'))}</time><div><span>${compare?'標準計画':'現預金合計'}</span><b>${amt(row.cash)}</b></div><div><span>${compare?'変更案':'自由残高'}</span><b>${amt(row.free)}</b></div>`;
  }
  function paintTrace(input,i){
   const panel=input.closest('.projection-block'),rows=JSON.parse(panel.dataset.series);
-  const row=rows[i],lo=+input.dataset.lo,hi=+input.dataset.hi,left=100*i/Math.max(1,rows.length-1)+'%';
+  if(!rows[i])return;
+  const row=rows[i],lo=+input.dataset.lo,hi=+input.dataset.hi,left=(rows.length===1?50:100*i/(rows.length-1))+'%';
   panel.querySelector('.trace-line').style.left=left;
   for(const k of ['free','cash']){
    const d=panel.querySelector('.end-dot.'+k);
    d.style.left=left;d.style.top=100*(hi-row[k])/(hi-lo)+'%';
   }
-  const out=panel.querySelector('.trace-values');out.innerHTML=traceText(row,panel.dataset.comp==='true');
-  input.value=i;input.setAttribute('aria-valuetext',out.textContent);
+  const compare=panel.dataset.comp==='true';
+  panel.querySelector('.trace-values').innerHTML=traceText(row,compare);
+  panel.querySelector('.trace-nav time').textContent=row.label.replaceAll('-','/');
+  for(const b of panel.querySelectorAll('[data-move]'))b.disabled=!rows[i+Number(b.dataset.move)];
+  input.value=i;input.setAttribute('aria-valuetext',traceLabel(row,compare));
  }
+
  function forecastPanel(m,b,holder){
   const data=chartSeries(m,period,b.savings);
   const bar=`<div class="switch" role="group" aria-label="予測期間">${[[30,'30日'],[60,'60日'],[12,'12か月']].map(([n,t])=>`<button type="button" data-term="${n}" aria-pressed="${n===period}">${t}</button>`).join('')}</div>`;
@@ -190,9 +201,12 @@ const Office=(()=>{
    const low=data.reduce((a,r)=>a.low<=r.low?a:r);
    const reserve=CFO.known(state.settings.cfo?.reserve)||m.available!=null?m.reserve:null;
    const deficit=reserve==null?null:reserve-low.low;
-   const note=deficit>0?`予備資金に ${yen(deficit)} 不足`:deficit==null?'予備資金が未設定':`予備資金を ${yen(-deficit)} 上回る`;
-   holder.innerHTML=header+`<div class="trace-info ${deficit>0?'loss':''}">${m.reasons.length?'参考値　':''}<i aria-hidden="true"></i>${period===12?low.date.replaceAll('-','/'):md(low.date)} の最低自由残高 <strong>${amt(low.low)}</strong><span>${note}</span></div>`+
-   lineChart(data,{monthly:period===12,reserve})+`<div class="trace-foot"><span>${period===12?'月末の残高。確認月を含む':'日末の残高。最低額は日中も含む'}</span>${period===12?link('ai','36か月の見通し'):link('bridge','増減の内訳')}</div>`;
+   const note=deficit>0?`不足 ${amt(deficit)}`:deficit==null?'未設定':deficit===0?'差額 ¥0':`余裕 ${amt(-deficit)}`;
+   const date=period===12?low.date.replaceAll('-','/'):md(low.date);
+   const minimum=`<div class="trace-info ${deficit>0?'loss':''}"><div><i aria-hidden="true"></i>最低自由残高 <time>${date}</time><strong>${amt(low.low)}</strong></div>
+    <div><i aria-hidden="true"></i>予備資金 ${reserve!=null?amt(reserve):''}<span>${note}</span></div></div>`;
+   holder.innerHTML=header+lineChart(data,{monthly:period===12,reserve,reference:!!m.reasons.length})+minimum+
+    `<div class="trace-foot"><span>最低額は日中の支払いも反映</span>${period===12?link('ai','36か月の見通し'):link('bridge','増減の内訳')}</div>`;
   }
   holder.querySelectorAll('[data-term]').forEach(el=>el.onclick=()=>{
    period=Number(el.dataset.term);forecastPanel(m,b,holder);
@@ -248,14 +262,14 @@ const Office=(()=>{
   const start=`<div class="desk-title"><div class="desk-name"><h1>財務概況</h1><span>${esc(readableDate)}${!example&&asOf&&asOf!==today?`　残高確認 ${esc(asOf.replaceAll("-","/"))}`:""}</span></div>
    <div class="desk-tools"><button type="button" class="desk-action" data-simple-go="income">${icon('money')}給与を登録</button>${link('balance','残高を更新','pen','solid')}</div></div>`;
   const task=taskList(data,m,today).find(t=>!t[3]&&!['bill','usage'].includes(t[0]));
-  const guide=example?`<div class="sample-banner">${icon('info')}<span><b>表示例</b>　架空の金額です。登録するとご自身のデータに切り替わります。</span>${link('guide','初期設定') }${link('endSample','','close','close-sample')}</div>`:
+  const guide=example?`<div class="sample-banner">${icon('info')}<span><b>表示例</b>　架空のデータです。<span class="sample-extra">登録後に切り替わります。</span></span>${link('guide','初期設定') }${link('endSample','','close','close-sample')}</div>`:
    m.available==null&&task?`<div class="sample-banner">${icon('info')}<span><b>次に確認</b>　${esc(task[2])}</span>${link(task[0],task[1])}</div>`:'';
-  const metric=(title,val,sub,dest,ico)=>`<button class="key-cell" type="button" data-jump="${dest}"><span>${icon(ico)}${title}</span><strong>${val}</strong><small>${esc(sub)}</small></button>`;
+  const metric=(title,val,sub,dest)=>`<button class="key-cell" type="button" data-jump="${dest}"><span>${title}</span><strong>${val}</strong><small>${esc(sub)}</small></button>`;
   const summary=`<div class="key-strip">
-   ${metric('追加支出余力 · 60日',amt(m.available),m.available==null?'資金予測を確認してください':m.cardAvailable==null?'カード上限未確認':'カード購入上限 '+amt(m.cardAvailable),m.available==null?'forecast':'purchase','wallet')}
-   ${metric('現預金合計',ready?amt(b.cash+b.savings):'未登録',ready?'うち貯金 '+amt(s.savingsBalance||0):'銀行・現金を登録','balance','bank')}
-   ${metric('純資産',ready?amt(b.net):'未登録',b.bs.studentPrincipal==null?'奨学金元本は未登録':b.estimate?'カード未払は推定':'登録資産 − 登録負債','analysis','chart')}
-   ${metric('次回カード引落',b.nextDate?amt(b.nextAmount):'未登録',b.nextDate?b.nextDate.replaceAll('-','/')+'　'+(b.nextEstimated?'見積':'確定'):'引落日と請求額を登録','bill','cards')}
+   ${metric('追加支出余力 · 60日',amt(m.available),m.available==null?'資金予測を確認してください':m.cardAvailable==null?'カード上限未確認':'カード購入上限 '+amt(m.cardAvailable),m.available==null?'forecast':'purchase')}
+   ${metric('現預金合計',ready?amt(b.cash+b.savings):'未登録',ready?'うち貯金 '+amt(s.savingsBalance||0):'銀行・現金を登録','balance')}
+   ${metric('純資産',ready?amt(b.net):'未登録',b.bs.studentPrincipal==null?'奨学金元本は未登録':b.estimate?'カード未払は推定':'登録資産 − 登録負債','analysis')}
+   ${metric('次回カード引落',b.nextDate?amt(b.nextAmount):'未登録',b.nextDate?b.nextDate.replaceAll('-','/')+'　'+(b.nextEstimated?'見積':'確定'):'引落日と請求額を登録','bill')}
   </div>`;
   const next=(m.near||[]).flatMap(d=>d.events).filter(e=>e.delta!==0);
   const event=e=>`<div class="money-event"><time>${md(e.date)}</time><span>${esc(e.label.split('（')[0])}${e.estimated?'<small>見込</small>':''}</span><b class="${e.delta>0?'gain':''}">${e.delta>0?'+':''}${amt(e.delta)}</b></div>`;
@@ -284,6 +298,11 @@ const Office=(()=>{
   forecastPanel(m,b,q('forecastDesk'));
  }
  if(typeof document!=='undefined'){
+  document.addEventListener('click',e=>{
+   const b=e.target.closest('.trace-step');if(!b)return;
+   const input=b.closest('.projection-block').querySelector('.trace-select');
+   paintTrace(input,Number(input.value)+Number(b.dataset.move));
+  });
   document.addEventListener('input',e=>{if(e.target.matches('.trace-select'))paintTrace(e.target,+e.target.value)});
   document.addEventListener('pointermove',e=>{
    if(!e.target.matches('.trace-select')||e.pointerType!=='mouse'||e.buttons)return;
