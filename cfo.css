@@ -863,3 +863,16 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid cur
 
 /* Task flow refinement */
 .balance-flow{list-style:none;counter-reset:flow;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:0}.balance-flow li{counter-increment:flow;font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px;padding:10px 8px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:10px;line-height:1.4}.balance-flow li:before{content:counter(flow);display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;background:#176570;color:white}@media(max-width:480px){.balance-flow li{flex-direction:column;text-align:center}}
+
+/* 2027.01 · workspace */
+
+#cfoHome .capital-decision{background:linear-gradient(118deg,#102638,#103f48);color:#f8fcff;border:0;border-radius:20px;padding:clamp(20px,4vw,32px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+#cfoHome .capital-decision :is(p,.decision-label,.decision-label span,.decision-amount){color:#e5f2f4}
+#cfoHome .capital-decision .decision-amount{font:600 clamp(32px,6vw,48px)/1.25 system-ui;letter-spacing:-.045em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:white}
+#cfoHome .capital-decision>.desk-action{background:#c8f0df;color:#12372e;min-height:48px;border:none;border-radius:12px;justify-content:center}
+#cfoHome .fund-detail{margin-top:14px;padding-top:6px;border-top:1px solid #ffffff36;font-size:14px;color:white}
+#cfoHome .fund-detail summary{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#eaf8fa;min-height:44px;cursor:pointer}
+.fund-detail summary b{font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.fund-detail dl{margin:6px 0}.fund-detail dl div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:5px 0}.fund-detail dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+#cfoHome .sample-banner .desk-action{min-height:44px;white-space:normal}
+@media(max-width:680px){#cfoHome .capital-decision{grid-template-columns:1fr;gap:10px}#cfoHome .sample-banner{display:flex;flex-wrap:wrap}#cfoHome .sample-banner>span{flex:1 1 160px}}
