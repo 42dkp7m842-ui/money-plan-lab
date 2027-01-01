@@ -809,3 +809,22 @@ body #office {max-width:none;display:block;line-height:1.58;font-family:-apple-s
  #office #moneySync .btn{width:100%}
 }
 
+
+
+/* 2027.01 UI refinement — appearance only; native scrolling and saved state preserved. */
+button,a,summary{touch-action:manipulation}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,a,summary{transition:none!important}}
+/* Private financial office: numbers first, quiet premium surfaces */
+#office .hero-title{letter-spacing:.015em}
+#office .desk-panel,#office .section{border-radius:12px;box-shadow:0 2px 9px #152c3e06}
+#office .desk-heading h2,#office .section h2{line-height:1.4;letter-spacing:-.025em}
+#office :is(.cfo-big,.cfo-metric strong,.fv-kpis strong,.fv-bs-total strong,.trace-values,.analysis-metric strong,.desk-subtotal){font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+#office .desk-panel>summary,#office .subdetail>summary{min-height:44px}
+#office .field input,#office .field select{border-radius:8px}
+#office .field input:focus,#office .field select:focus{outline-offset:2px}
+#office .switch button{border-radius:8px}
+#office .desk-panel p{line-height:1.65}
+#office .trace-panel .desk-heading{gap:10px;flex-wrap:wrap}
+html[data-palette=dark] #office .desk-panel,html[data-palette=dark] #office .section{box-shadow:none}
