@@ -265,8 +265,7 @@ const Office=(()=>{
   const guide=example?`<div class="sample-banner">${icon('info')}<span><b>表示例</b>　架空のデータです。<span class="sample-extra">登録後に切り替わります。</span></span>${link('guide','初期設定') }${link('endSample','','close','close-sample')}</div>`:
    task?`<div class="sample-banner">${icon('info')}<span><b>確認する項目 ${tasks.filter(t=>!t[3]).length}件</b>　${esc(task[2])}</span>${link(task[0],task[1])}</div>`:'';
   const metric=(title,val,sub,dest)=>`<button class="key-cell" type="button" data-jump="${dest}"><span>${title}</span><strong>${val}</strong><small>${esc(sub)}</small></button>`;
-  const summary=`<div class="key-strip">
-   ${metric('追加支出余力 · 60日',amt(m.available),m.available==null?'資金予測を確認してください':m.cardAvailable==null?'カード上限未確認':'カード購入上限 '+amt(m.cardAvailable),m.available==null?'forecast':'purchase')}
+  const summary=`<section class="capital-decision" aria-label="60日間の資金判断"><div><p class="decision-label">追加支出余力 <span>今後60日</span></p><strong class="decision-amount">${m.available==null?'未算定':amt(m.available)}</strong><p>${m.available==null?'残高・支払予定などの未確認項目を確認してください。':m.cardAvailable==null?'カード購入上限は未確認です。':'カード購入上限：'+amt(m.cardAvailable)}</p></div>${link(m.available==null?'forecast':'purchase',m.available==null?'資金予測を確認':'追加支出の判断','chart','solid')}</section><div class="key-strip capital-secondary">
    ${metric('現預金合計',ready?amt(b.cash+b.savings):'未登録',ready?'うち貯金 '+amt(s.savingsBalance||0):'銀行・現金を登録','balance')}
    ${metric('純資産',ready?amt(b.net):'未登録',b.bs.studentPrincipal==null?'奨学金元本は未登録':b.estimate?'カード未払は推定':'登録資産 − 登録負債','analysis')}
    ${metric('次回カード引落',b.nextDate?amt(b.nextAmount):'未登録',b.nextDate?b.nextDate.replaceAll('-','/')+'　'+(b.nextEstimated?'見積':'確定'):'引落日と請求額を登録','bill')}

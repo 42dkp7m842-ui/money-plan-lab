@@ -852,3 +852,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid cur
 #office .analysis-chart text,#office .liq-chart text{font-variant-numeric:tabular-nums}
 #office .analysis-chart,#office .liq-chart{max-width:100%}
 @media(max-width:520px){#office .desk-tools{width:100%}#office .desk-tools>.desk-action{flex:1 1 125px}#office .key-strip{padding-inline:8px}#office .key-cell{padding:12px 8px}#office .key-cell span{font-size:13px}#office .key-cell small{font-size:12px}}
+
+/* Product experience · 2027-01-01 */
+#office .capital-decision{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-radius:14px;padding:clamp(18px,4vw,30px);margin:12px 0;background:#142c3d;color:#f4f6f7;border:1px solid #304a5c}
+#office .capital-decision>div{flex:1 1 235px;min-width:0}#office .capital-decision .decision-label{font-size:14px;font-weight:700;margin:0 0 10px}#office .decision-label span{font-weight:500;color:#b9cbd4;margin-left:7px}
+#office .decision-amount{font-size:clamp(29px,7vw,46px);line-height:1.1;letter-spacing:-.045em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#f8f5ec}
+#office .capital-decision p:last-child{font-size:13px;color:#cbd9e0;margin:10px 0 0;line-height:1.6}#office .capital-decision .desk-action{min-height:48px;background:#ece3cd;color:#142c3d;border-color:#ece3cd;font-weight:700;white-space:normal}
+#office .key-strip.capital-secondary{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:540px){#office .capital-decision .desk-action{width:100%;justify-content:center}#office .key-strip.capital-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}#office .capital-secondary .key-cell:last-child{grid-column:1/-1}}
