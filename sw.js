@@ -1,4 +1,4 @@
-const CACHE='moneyplanlab-v36-ui';
+const CACHE='moneyplanlab-v37-action';
 const files=['./money-cloud.js?v=4.2.0','./office.js?v=4.2.0','./balance-book.js?v=4.2.0','return-nav.js?v=4.1.0','return-nav.js','./career-bridge.js?v=2','./cfo-engine.js','./cfo-ui.js?v=4.2.0','./financial-viz.js?v=4.1.0','./cfo.css?v=4.2.0','./cfo.css','./forecast.js','./purchase-check.html','./purchase-check.js','./','./index.html','./manifest.webmanifest','./money-plan-icon-180.png','./money-plan-icon-192.png','./money-plan-icon-512.png','./ai-import.js','./analysis.js?v=4.2.0','./position.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('moneyplanlab-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

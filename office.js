@@ -261,9 +261,9 @@ const Office=(()=>{
   const readableDate=new Date(today+'T12:00:00').toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
   const start=`<div class="desk-title"><div class="desk-name"><h1>財務概況</h1><span>${esc(readableDate)}${!example&&asOf&&asOf!==today?`　残高確認 ${esc(asOf.replaceAll("-","/"))}`:""}</span></div>
    <div class="desk-tools"><button type="button" class="desk-action" data-simple-go="income">${icon('money')}給与を登録</button>${link('balance','残高を更新','pen','solid')}</div></div>`;
-  const task=taskList(data,m,today).find(t=>!t[3]&&!['bill','usage'].includes(t[0]));
+  const tasks=taskList(data,m,today),task=tasks.find(t=>!t[3]);
   const guide=example?`<div class="sample-banner">${icon('info')}<span><b>表示例</b>　架空のデータです。<span class="sample-extra">登録後に切り替わります。</span></span>${link('guide','初期設定') }${link('endSample','','close','close-sample')}</div>`:
-   m.available==null&&task?`<div class="sample-banner">${icon('info')}<span><b>次に確認</b>　${esc(task[2])}</span>${link(task[0],task[1])}</div>`:'';
+   task?`<div class="sample-banner">${icon('info')}<span><b>確認する項目 ${tasks.filter(t=>!t[3]).length}件</b>　${esc(task[2])}</span>${link(task[0],task[1])}</div>`:'';
   const metric=(title,val,sub,dest)=>`<button class="key-cell" type="button" data-jump="${dest}"><span>${title}</span><strong>${val}</strong><small>${esc(sub)}</small></button>`;
   const summary=`<div class="key-strip">
    ${metric('追加支出余力 · 60日',amt(m.available),m.available==null?'資金予測を確認してください':m.cardAvailable==null?'カード上限未確認':'カード購入上限 '+amt(m.cardAvailable),m.available==null?'forecast':'purchase')}
