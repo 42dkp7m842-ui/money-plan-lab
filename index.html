@@ -228,7 +228,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 </section>
 <section id="balance" class="view" aria-labelledby="balanceTitle">
 <div class="desk-title"><div><h1 id="balanceTitle">残高管理</h1><p>通帳や銀行アプリに表示された残高を入力します。</p></div><button type="button" class="desk-action" data-jump="howBalance">入力例を見る</button></div>
-<form id="bsForm" novalidate>
+<form id="bsForm" novalidate><ol class="balance-flow" aria-label="残高更新の手順"><li>残高を入力</li><li>入力内容を確認</li><li>資金予測を更新</li></ol>
 <div id="howBalance" hidden class="desk-callout">
 <strong>入力例　生活口座 8万円・貯金口座 3万円・財布 5千円</strong>
 <p>「口座ごと」なら3行に分け、3万円の行を「貯金口座」にします。「合計だけ」なら現預金は115,000円、うち貯金は30,000円です。どちらも生活資金は85,000円です。</p>
@@ -236,7 +236,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 <div class="book-grid">
 <div class="book-fields">
 <section class="desk-panel">
-<div class="desk-heading"><h2>現金・預金</h2><div class="switch" role="group" aria-label="残高の入力方法"><button type="button" data-source="accounts">口座ごと</button><button type="button" data-source="cash">合計だけ</button></div></div>
+<div class="desk-heading"><h2>現金・預金（資産）</h2><div class="switch" role="group" aria-label="残高の入力方法"><button type="button" data-source="accounts">口座ごと</button><button type="button" data-source="cash">合計だけ</button></div></div>
 <div class="desk-date"><label class="field" for="cfoAsOf">残高の確認日</label><input type="date" id="cfoAsOf" required><button id="todayBalance" class="desk-action" type="button">今日</button></div>
 <p class="explain">その日の入出金がすべて反映された金額を使います。</p>
 <div id="byAccounts">
@@ -257,12 +257,12 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 <p class="desk-subtotal" id="cashSubtotal"></p>
 </section>
 <section class="desk-panel">
-<div class="desk-heading"><h2>借入・カード・その他の資産</h2></div>
+<div class="desk-heading"><h2>借入・カード（負債）</h2></div>
 <div class="input-grid">
 <label class="field">借入の残元本（円）<input id="bsLoan" type="number" min="0" step="1" inputmode="numeric" required><small>奨学金を除く未返済の元本。借入なしは0円。</small></label>
 <label class="field">カード未払総額（円）<input id="cardOutstanding" type="number" min="0" step="1" inputmode="numeric" placeholder="空欄なら登録請求から推定"><small>全カードの未払い分。次回の請求額は「支出管理」で登録。</small></label>
 </div>
-<details class="subdetail" id="extraBalances"><summary>奨学金の残元本・投資・その他の負債</summary>
+<details class="subdetail" id="extraBalances"><summary>奨学金・投資・その他の資産や負債</summary>
 <div class="input-grid">
 <label class="field">奨学金の残元本（円）<input id="studentPrincipal" type="number" min="0" step="1" inputmode="numeric" placeholder="不明なら空欄"><small>借入と重複させず、完済・利用なしは0円。</small></label>
 <label class="field">投資などのその他資産（円）<input id="otherAssets" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><small>預金に含めていない評価額。</small></label>
@@ -389,7 +389,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 <button class="back-link" type="button" data-go="dashboard">‹ ホームに戻る</button>
 <div class="cfo-kicker">PRIVATE FINANCIAL OFFICE / USER GUIDE</div>
 <h1 id="guideTitle" class="cfo-title">使い方・仕様書</h1>
-<p class="guide-intro">CFO 4.5　｜　2027年1月1日改訂</p><p>60日間の追加支出余力を判断カードとして独立表示し、未算定の場合は資金予測の確認へ案内します。</p><p>端末幅に応じて財務概況の金額・説明、確認項目と操作ボタンを折り返します。金額・計算内容は変更していません。</p><p>財務概況の上部で確認待ちの項目数と次の入力先を表示します。残高・請求・利用額などの確認を順番に進められます。既存の残高・予測・同期は変更しません。</p>
+<p class="guide-intro">CFO 4.6　｜　2027年1月1日改訂</p><p>残高管理に入力・確認・資金予測更新の手順を表示し、資産と負債の入力先を明確に区別しました。既存の計算・入力値は変更していません。</p><p>60日間の追加支出余力を判断カードとして独立表示し、未算定の場合は資金予測の確認へ案内します。</p><p>端末幅に応じて財務概況の金額・説明、確認項目と操作ボタンを折り返します。金額・計算内容は変更していません。</p><p>財務概況の上部で確認待ちの項目数と次の入力先を表示します。残高・請求・利用額などの確認を順番に進められます。既存の残高・予測・同期は変更しません。</p>
 <div class="desk-panel" id="guideProgress"></div>
 <div class="desk-panel"><h2>目的から開く</h2><div class="form-actions"><button type="button" class="btn alt" data-jump="income">給与を登録</button><button type="button" class="btn alt" data-jump="usage">カード利用額を更新</button><button type="button" class="btn alt" data-jump="purchase">買い物前の試算</button><button type="button" class="btn alt" data-jump="goals">貯金を目的別に分ける</button><button type="button" class="btn alt" data-jump="scenario">支出が増えたら</button><button type="button" class="btn alt" data-jump="zaim">Zaim取込</button><button type="button" class="btn alt" data-jump="history">残高履歴を残す</button><button type="button" class="btn alt" data-jump="backup">バックアップ</button></div></div>
 <label class="field" id="guideLookup">使い方を検索<input type="search" id="guideSearch" placeholder="例　貯金口座、引落、奨学金" autocomplete="off"></label>
@@ -447,6 +447,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 <h3>両方にデータがあるとき</h3><p>別々の変更を検出すると自動同期を停止します。端末とクラウドの件数を確認し、残す側を選んでください。選んだ側の全データで置き換えるため自動合算はしません。選択で上書きした直前の1件は「同期の範囲と復元」からJSONを保存できます。復元は「バックアップ・復元」を使います。</p>
 <p>権限エラーは管理者がFirestoreで本人専用の money を許可した後に再確認してください。「同期を停止・ログアウト」でその端末の同期を止めます。クラウドと端末のデータは残ります。</p></div></details>
 <details class="section guide-chapter" id="releases"><summary>更新履歴</summary><div class="guide-body">
+<p><strong>2027年1月1日 / CFO 4.6（v40）</strong></p><p>残高管理の更新手順と資産・負債の入力区分を明確化しました。再読み込みで反映され、データの移行は不要です。</p>
 <p><strong>2026年12月30日 / CFO 4.2（v34）</strong></p><p>本人限定のクラウド同期と端末間の競合確認を追加しました。利用する場合は「設定 → クラウド同期」で入力済みの端末から接続してください。端末のみで使う場合は操作不要です。</p>
 <p><strong>2026年12月30日 / CFO 4.1（v33）</strong></p>
 <p>ホームを12か月の見通しから開くように変更。資金繰り・純資産・資金見通し・シナリオ比較を滑らかな曲線で表示し、円グラフや棒グラフの配色と余白を整えました。ホームとシナリオ比較は矢印で選択時点を動かせます。スマホでは先頭に戻るボタンを下部メニューに移しました。</p>

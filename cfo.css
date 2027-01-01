@@ -860,3 +860,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid cur
 #office .capital-decision p:last-child{font-size:13px;color:#cbd9e0;margin:10px 0 0;line-height:1.6}#office .capital-decision .desk-action{min-height:48px;background:#ece3cd;color:#142c3d;border-color:#ece3cd;font-weight:700;white-space:normal}
 #office .key-strip.capital-secondary{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:540px){#office .capital-decision .desk-action{width:100%;justify-content:center}#office .key-strip.capital-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}#office .capital-secondary .key-cell:last-child{grid-column:1/-1}}
+
+/* Task flow refinement */
+.balance-flow{list-style:none;counter-reset:flow;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:0}.balance-flow li{counter-increment:flow;font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px;padding:10px 8px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:10px;line-height:1.4}.balance-flow li:before{content:counter(flow);display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;background:#176570;color:white}@media(max-width:480px){.balance-flow li{flex-direction:column;text-align:center}}
