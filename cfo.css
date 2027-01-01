@@ -828,3 +828,27 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 #office .desk-panel p{line-height:1.65}
 #office .trace-panel .desk-heading{gap:10px;flex-wrap:wrap}
 html[data-palette=dark] #office .desk-panel,html[data-palette=dark] #office .section{box-shadow:none}
+
+/* 2027-01-01 · Accessible interaction / responsive polish */
+/* Readable action states; no motion for users who request it. */
+button:enabled:active,a[role="button"]:active{filter:brightness(.92)}
+button:disabled,[aria-disabled="true"]{cursor:not-allowed}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(pointer:coarse){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]),select,textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){button,a,summary{transition:none!important;animation:none!important}}
+
+#office .desk-title{flex-wrap:wrap;align-items:flex-start}
+#office .desk-name{min-width:0;flex:1 1 170px}
+#office .desk-tools{flex-wrap:wrap;min-width:0}
+#office .desk-tools .desk-action{min-height:44px;line-height:1.35;white-space:normal}
+#office .key-strip .key-cell{min-width:0;min-height:100px}
+#office .key-cell strong{font-size:clamp(17px,3.5vw,28px);line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere}
+#office .key-cell span,#office .key-cell small{line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+#office .sample-banner{min-height:50px;padding:9px 12px;line-height:1.5;flex-wrap:wrap}
+#office .sample-banner>span{flex:1 1 170px;min-width:0}
+#office .sample-banner button{min-height:44px}
+#office .analysis-chart text,#office .liq-chart text{font-variant-numeric:tabular-nums}
+#office .analysis-chart,#office .liq-chart{max-width:100%}
+@media(max-width:520px){#office .desk-tools{width:100%}#office .desk-tools>.desk-action{flex:1 1 125px}#office .key-strip{padding-inline:8px}#office .key-cell{padding:12px 8px}#office .key-cell span{font-size:13px}#office .key-cell small{font-size:12px}}
