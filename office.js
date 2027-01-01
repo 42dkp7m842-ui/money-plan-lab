@@ -81,12 +81,30 @@ const Office=(()=>{
    ['forecast','資金予測の確認',m.reasons[0]||'確認済み。月替わりや残高変更時に更新',m.available!=null]
   ];
  }
+ function reviewPanel(tasks,m,expanded=false){
+  const pending=tasks.filter(t=>!t[3]),first=pending[0],count=tasks.length-pending.length;
+  const reasons=m.reasons.map((message,i)=>{
+   const destination=m.reviewTargets?.[i]||'forecast';
+   return `<button type="button" data-jump="${esc(destination)}"><span>${esc(message)}</span><span aria-hidden="true">›</span></button>`;
+  }).join('');
+  return `<section class="review-progress" aria-label="今月の入力状況">
+    <details ${expanded?'open':''}>
+     <summary><span><strong>今月の確認</strong><small>${first?'残り '+pending.length+' 項目':'全項目を確認済み'}</small></span><span class="review-count">${count} / ${tasks.length}</span>
+      <span class="review-track" aria-hidden="true">${tasks.map(t=>'<i class="'+(t[3]?'checked':'')+'"></i>').join('')}</span></summary>
+     <div class="review-list">
+       ${tasks.map(([dest,label,hint,ok])=>`<button type="button" data-jump="${dest}"><span class="review-state ${ok?'checked':''}">${ok?'確認済':'要確認'}</span><span><b>${esc(label)}</b><small>${esc(dest==='forecast'&&reasons?'下の理由を選ぶと対応する入力欄が開きます。':hint)}</small></span><span aria-hidden="true">›</span></button>`).join('')}
+     </div>
+     ${reasons?`<div class="review-why"><h3>支出余力を算定できない理由</h3>${reasons}</div>`:''}
+     <p>保存済みの内容をもとに表示しています。金額の正しさは通帳や請求明細で確認してください。</p>
+    </details>
+    ${first?`<button type="button" class="review-next" data-jump="${first[0]}"><span>次に確認　<b>${esc(first[1])}</b></span><span aria-hidden="true">→</span></button>`:''}
+   </section>`
+ }
  function guide(){
   const host=q('guideProgress');if(!host)return;
   const today=CFO.day(new Date()),m=CFO.calculate(state,today);
   const tasks=taskList(state,m,today);
-  host.innerHTML=heading('初期設定と今月の確認',`<span class="meta">${tasks.filter(t=>t[3]).length} / 4 項目</span>`)+
-   tasks.map(([dest,title,hint,done])=>`<button type="button" class="guide-step" data-jump="${dest}"><span class="step-check ${done?'done':''}">${done?icon('check'):''}</span><span><strong>${title}</strong><small>${esc(hint)}</small></span><span>${done?'確認':'開く'}</span></button>`).join('');
+  host.innerHTML=reviewPanel(tasks,m,true);
  }
  function jump(dest){
   if(dest==='howBalance'){const el=q(dest);el.hidden=!el.hidden;if(!el.hidden)el.scrollIntoView({block:'nearest'});return}
@@ -102,6 +120,8 @@ const Office=(()=>{
   }
   if(dest==='income'){if(!q('simpleIncome').hidden){if(goto('dashboard'))q('simpleIncome').scrollIntoView({block:'start'});return}document.querySelector('[data-simple-go="income"]')?.click();return}
   const targets={
+   basis:['balance','#cfoAsOf'],reserve:['balance','#cfoReserve'],futureCard:['balance','#cfoFutureCard'],
+   cashLeft:['balance','#cfoCashRemaining'],saveLeft:['balance','#cfoSavingRemaining'],confirmPolicy:['balance','#cfoConfirm'],
    budget:['settings','#settingsForm'],forecast:['balance','#forecastInputs'],bill:['cards','#cardForm'],usage:['cards','#cardUsageEdit'],
    goals:['ai','[data-strategy-group="goals"]'],scenario:['ai','[data-strategy-group="scenario"]'],
    purchase:['cards','#cfoPurchaseCalc'],history:['review','#cfoSnapshot'],backup:['settings','#exportBackup'],
@@ -114,7 +134,10 @@ const Office=(()=>{
   for(let node=el;node&&node.id!==view;node=node.parentElement){
    if(node.tagName==='DETAILS'){node.open=true;top=node}
   }
-  top.scrollIntoView({block:'start'});
+  if(el.tagName==='INPUT'){
+   el.focus({preventScroll:true});
+   (el.closest('label')||el).scrollIntoView({block:'center'});
+  }else top.scrollIntoView({block:'start'});
  }
  function init(){
   q('guideSearch').addEventListener('input',e=>{
@@ -291,9 +314,9 @@ const Office=(()=>{
   const readableDate=new Date(today+'T12:00:00').toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
   const start=`<div class="desk-title"><div class="desk-name"><h1>財務概況</h1><span>${esc(readableDate)}${!example&&asOf&&asOf!==today?`　残高確認 ${esc(asOf.replaceAll("-","/"))}`:""}</span></div>
    <div class="desk-tools"><button type="button" class="desk-action" data-simple-go="income">${icon('money')}給与を登録</button>${link('balance','残高を更新','pen','solid')}</div></div>`;
-  const tasks=taskList(data,m,today),task=tasks.find(t=>!t[3]);
+  const tasks=taskList(data,m,today);
   const guide=example?`<div class="sample-banner">${icon('info')}<span><b>表示例</b>　架空のデータです。<span class="sample-extra">登録後に切り替わります。</span></span>${link('balance','自分の残高を入力') }${link('endSample','入力方法に戻る','close','close-sample sample-return')}</div>`:
-   task?`<div class="sample-banner">${icon('info')}<span><b>確認する項目 ${tasks.filter(t=>!t[3]).length}件</b>　${esc(task[2])}</span>${link(task[0],task[1])}</div>`:'';
+   reviewPanel(tasks,m,!!q('cfoHome').querySelector('.review-progress details[open]'));
   const metric=(title,val,sub,dest)=>`<button class="key-cell" type="button" data-jump="${dest}"><span>${title}</span><strong>${val}</strong><small>${esc(sub)}</small></button>`;
   const lowPoint=m.available!=null&&m.lowest&&Number.isFinite(m.lowest.low)&&Number.isFinite(m.reserve)?m.lowest:null;
   const calculation=lowPoint?`<details class="fund-detail"><summary><span>${md(lowPoint.date)} に自由残高が最低</span><b>計算の内訳</b></summary>
@@ -342,7 +365,7 @@ const Office=(()=>{
    if(ix>=0&&ix<=+input.max&&ix!==+input.value)paintTrace(input,ix);
   });
  }
- return {init,home,introduction,icon,compare,guide,distribution,lineChart,sample,taskList};
+ return {init,home,reviewPanel,introduction,icon,compare,guide,distribution,lineChart,sample,taskList};
 })();
 if(typeof window!=='undefined')window.Office=Office;
 if(typeof module==='object'&&module.exports)module.exports=Office;

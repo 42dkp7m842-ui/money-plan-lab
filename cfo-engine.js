@@ -14,19 +14,20 @@ const CFO=(()=>{
   const x=s.settings||{},p=x.cfo||{},b=balance(s),base=p.asOf;
   const cardPlan=(s.monthlyPlans||[]).find(v=>v.month===today.slice(0,7))||{},limit=cardPlan.cardBudget??p.cardLimit;
   const cardKnown=known(limit)&&known(p.cardUsed)&&p.cardMonth===today.slice(0,7)&&validDate(p.cardAsOf)&&p.cardAsOf>=shift(today,-7)&&p.cardAsOf<=today;
-  const reasons=[];
-  if(!validDate(base)||base>today)reasons.push('残高基準日を確認');
-  else if(p.balanceSignature!==signature(s))reasons.push('残高が変更されました。基準日を再確認');
-  else if(base<shift(today,-7))reasons.push('残高更新から7日超');
-  if(!known(p.reserve))reasons.push('最低確保資金が未設定');
-  if(!known(p.futureCard))reasons.push('将来のカード請求見積が未設定');
-  if(!known(p.cashRemaining))reasons.push('基準月の未払い現金支出が未設定');
-  if(!known(p.savingRemaining))reasons.push('基準月の未確保貯金が未設定');
-  if(!p.assumptionsConfirmed)reasons.push('入出金前提が未確認');
-  if(!known(x.salary)||!known(x.cashLiving)||!known(x.saving)||!known(x.scholarship)||!known(x.debtPay))reasons.push('給与・生活費・貯金・返済の前提を確認');
-  if(validDate(base)&&base===monthDay(base.slice(0,7),31)&&(num(p.cashRemaining)>0||num(p.savingRemaining)>0))reasons.push('月末基準日の当月未払い・未確保額は0円にするか翌月の予定へ登録');
-  if(validDate(base)&&base.slice(0,7)!==today.slice(0,7))reasons.push('月が変わりました。残高と当月残額を再確認');
-  if(!validDate(base)||base>today||(x.balanceSheet?.asOf && p.balanceSignature!==signature(s)))return {rows:[],daily:[],reasons,available:null,cardAvailable:null,cardKnown,cardRemaining:cardKnown?num(limit)-num(p.cardUsed):null,b};
+  const reasons=[],reviewTargets=[];
+  const flag=(target,message)=>{reasons.push(message);reviewTargets.push(target)};
+  if(!validDate(base)||base>today)flag('basis','残高基準日を確認');
+  else if(p.balanceSignature!==signature(s))flag('basis','残高が変更されました。基準日を再確認');
+  else if(base<shift(today,-7))flag('basis','残高更新から7日超');
+  if(!known(p.reserve))flag('reserve','最低確保資金が未設定');
+  if(!known(p.futureCard))flag('futureCard','将来のカード請求見積が未設定');
+  if(!known(p.cashRemaining))flag('cashLeft','基準月の未払い現金支出が未設定');
+  if(!known(p.savingRemaining))flag('saveLeft','基準月の未確保貯金が未設定');
+  if(!p.assumptionsConfirmed)flag('confirmPolicy','入出金前提が未確認');
+  if(!known(x.salary)||!known(x.cashLiving)||!known(x.saving)||!known(x.scholarship)||!known(x.debtPay))flag('budget','給与・生活費・貯金・返済の前提を確認');
+  if(validDate(base)&&base===monthDay(base.slice(0,7),31)&&(num(p.cashRemaining)>0||num(p.savingRemaining)>0))flag('cashLeft','月末基準日の当月未払い・未確保額は0円にするか翌月の予定へ登録');
+  if(validDate(base)&&base.slice(0,7)!==today.slice(0,7))flag('basis','月が変わりました。残高と当月残額を再確認');
+  if(!validDate(base)||base>today||(x.balanceSheet?.asOf && p.balanceSignature!==signature(s)))return {rows:[],daily:[],reasons,reviewTargets,available:null,cardAvailable:null,cardKnown,cardRemaining:cardKnown?num(limit)-num(p.cardUsed):null,b};
   let cash=b.cash,protectedCash=b.secured,debt=b.debt;
   if(options.purchase?.date===base)cash-=Math.max(0,num(options.purchase.amount));
   const rows=[],daily=[],reserve=Math.max(0,num(p.reserve));
@@ -61,7 +62,7 @@ const CFO=(()=>{
   }
   const horizon=shift(today,60),near=daily.filter(d=>d.date>=today&&d.date<=horizon),lowest=near.length?near.reduce((a,d)=>d.low<a.low?d:a,near[0]):null;
   const available=!reasons.length&&lowest?Math.max(0,Math.floor(lowest.low-reserve)):null;
-  return {rows,daily,near,lowest,available,cardAvailable:available!==null&&cardKnown?Math.max(0,Math.min(available,num(limit)-num(p.cardUsed))):null,cardRemaining:cardKnown?num(limit)-num(p.cardUsed):null,cardKnown,reasons,b,reserve};
+  return {rows,daily,near,lowest,available,cardAvailable:available!==null&&cardKnown?Math.max(0,Math.min(available,num(limit)-num(p.cardUsed))):null,cardRemaining:cardKnown?num(limit)-num(p.cardUsed):null,cardKnown,reasons,reviewTargets,b,reserve};
  }
  return {num,known,day,shift,validDate,balance,signature,calculate};
 })();

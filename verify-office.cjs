@@ -92,7 +92,7 @@ for(const monthly of [true,false]){
 }
 assert.ok(Office.lineChart([{cash:0,free:-10,low:-20,label:day}],{reserve:0}).includes('lowest-dot risk'));
 assert.ok(!Office.compare(standard,altered).includes('lowest-dot'));
-assert.ok(html.includes('グラフの読み方')&&html.includes('CFO 4.2（v34）')&&html.includes('CFO 4.8（v43）')&&sw.includes('moneyplanlab-v43-entry'));
+assert.ok(html.includes('グラフの読み方')&&html.includes('CFO 4.2（v34）')&&html.includes('CFO 4.8（v43）')&&html.includes('CFO 4.9（v44）')&&sw.includes('moneyplanlab-v44-checks'));
 assert.ok(cached.includes(html.match(/href="(\.\/cfo\.css[^"]+)"/)[1]));
 
 console.log('PASS: balances, legacy accounts, cards, forecasts, calendar comparisons, guide and PWA assets');
@@ -105,3 +105,17 @@ assert.equal(Book.splitGraphic(100,130),'');
 assert.match(Book.splitGraphic(100000,25000),/width:25%/);
 assert.match(Book.splitGraphic(100000,25000),/75000円/);
 console.log('First entry and allocation checks passed');
+
+const incomplete=CFO.calculate(data,day);
+assert.equal(incomplete.reasons.length,incomplete.reviewTargets.length);
+const basePanel=Office.reviewPanel(Office.taskList(data,incomplete,day),incomplete);
+for(const target of ['basis','reserve','futureCard','cashLeft','saveLeft','confirmPolicy']){
+ assert.ok(basePanel.includes('data-jump="'+target+'"'),target);
+}
+assert.ok(!Office.reviewPanel(Office.taskList(x,standard,day),standard).includes('review-why'));
+const verified=structuredClone(x);verified.settings.cfo.reserve=0;
+const result=CFO.calculate(verified,day);
+assert.ok(!result.reviewTargets.includes('reserve'));
+assert.equal(result.reviewTargets.length,result.reasons.length);
+assert.ok(Office.reviewPanel(Office.taskList(data,incomplete,day),incomplete,true).includes('<details open>'));
+console.log('Monthly review and field destinations passed');
