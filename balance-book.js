@@ -164,6 +164,8 @@ const BalanceBook=(()=>{
   q('bsLoan').value=s.debt??0;
   for(const k of extra)q(k).value=bs[k]??'';
   for(const [id,k] of Object.entries(fields))q(id).value=p[k]??(k==='cardDay'?27:'');
+  q('cfoCashRemaining').disabled=s.cashLivingMode==='cardOnly';
+  q('cfoCashRemaining').closest('label').querySelector('small').textContent=s.cashLivingMode==='cardOnly'?'カード払いのみ：資金予測には0円を使用します。設定はホームから変更できます。':'カード、返済、別に登録した予定支出を除く。';
   seenMonth=asOf.slice(0,7);
   if(p.asOf&&p.asOf.slice(0,7)!==seenMonth)q('cfoCashRemaining').value=q('cfoSavingRemaining').value='';
   q('cfoConfirm').checked=false;
@@ -209,10 +211,15 @@ const BalanceBook=(()=>{
    policy={};
    for(const [id,k] of Object.entries(fields)){
     const el=q(id);
+    if(k==='cashRemaining'&&state.settings.cashLivingMode==='cardOnly'){
+     const old=state.settings.cfo||{};
+     policy[k]=old.asOf?.slice(0,7)===date.slice(0,7)&&CFO.known(old.cashRemaining)?+old.cashRemaining:0;
+     continue;
+    }
     if(!el.checkValidity()||!validAmount(el.value))return fail(el,'予備資金・引落日・今月の残りを確認してください。予定なしは0円です。',true);
     policy[k]=+el.value;
    }
-   if(CFO.shift(date,1).slice(0,7)!==date.slice(0,7)&&(policy.cashRemaining||policy.savingRemaining))return fail(q('cfoCashRemaining'),'月末の入出金反映後は、今月の残りを両方0円にしてください。',true);
+   if(CFO.shift(date,1).slice(0,7)!==date.slice(0,7)&&((state.settings.cashLivingMode!=='cardOnly'&&policy.cashRemaining)||policy.savingRemaining))return fail(q('cfoCashRemaining'),'月末の入出金反映後は、今月の残りを両方0円にしてください。',true);
    if(!q('cfoConfirm').checked)return fail(q('cfoConfirm'),'登録した前提を確認し、チェックを入れてください。',true);
   }else if(policyDirty&&!confirm('予測欄の変更は保存されません。残高だけ保存しますか？'))return;
   const next=withBook(state,readDraft(),date,day(),policy);

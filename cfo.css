@@ -559,6 +559,17 @@ body #office {max-width:none;display:block;line-height:1.58;font-family:-apple-s
 .asset-list span{text-align:right;color:var(--muted);font-size:.825rem}
 .money-event,.attention,.book-line{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0;border-top:1px solid var(--line);font-size:.925rem}
 .money-event span{flex:1;min-width:0;overflow-wrap:anywhere}
+#cfoHome .event-editor{margin:0;background:transparent;border:none;padding:0;box-shadow:none}
+#cfoHome .event-editor>summary{list-style:none;cursor:pointer;min-height:48px;border-radius:0}
+#cfoHome .event-editor>summary::-webkit-details-marker,#cfoHome .event-editor>summary:after,#cfoHome .event-editor>summary:before{display:none;content:none}
+#cfoHome .event-pencil{flex:0 0 18px!important;display:inline-flex;color:var(--muted)}
+#cfoHome .event-pencil svg{width:17px;height:17px}
+#cfoHome .money-event time,#cfoHome .money-event b{white-space:nowrap}
+#cfoHome .event-form{padding:10px 12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+#cfoHome .event-form .form-actions{display:flex;flex-wrap:wrap}
+#cfoHome .cash-mode{border-top:1px solid var(--line);padding:12px 0;margin-bottom:4px}
+#cfoHome .cash-mode .desk-action{margin-top:6px;white-space:normal;min-height:44px}
+
 .money-event small{color:var(--muted);font-size:.78rem;margin-left:8px}
 .money-event time{color:var(--muted)}
 .money-event b,.book-line strong,.attention strong{font-weight:650}

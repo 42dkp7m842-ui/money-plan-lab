@@ -327,10 +327,15 @@ const Office=(()=>{
    ${metric('次回カード引落',b.nextDate?amt(b.nextAmount):'未登録',b.nextDate?b.nextDate.replaceAll('-','/')+'　'+(b.nextEstimated?'見積':'確定'):'引落日と請求額を登録','bill')}
   </div>`;
   const next=(m.near||[]).flatMap(d=>d.events).filter(e=>e.delta!==0);
-  const event=e=>`<div class="money-event"><time>${md(e.date)}</time><span>${esc(e.label.split('（')[0])}${e.estimated?'<small>見込</small>':''}</span><b class="${e.delta>0?'gain':''}">${e.delta>0?'+':''}${amt(e.delta)}</b></div>`;
+  const event=(e,i)=>{
+   const line=`<time>${md(e.date)}</time><span>${esc(e.label.split('（')[0])}${e.estimated?'<small>見込</small>':''}</span><b class="${e.delta>0?'gain':''}">${e.delta>0?'+':''}${amt(e.delta)}</b>`;
+   if(example||!e.source)return `<div class="money-event">${line}</div>`;
+   return `<details class="event-editor"><summary class="money-event">${line}<span class="event-pencil" aria-label="編集">${icon('pen')}</span></summary><form data-event-edit="${i}" class="event-form"><label class="field">${esc(e.date)} の予定金額（円）<input name="amount" type="number" min="0" max="100000000" step="1" required inputmode="numeric" value="${Math.abs(e.delta)}"></label><p class="explain">${e.source.type==='card'?'登録したカード請求が対象です。実際の請求を確認してください。':e.source.type==='future'?'この登録済み予定だけを変更します。':'この月の資金繰り見込みだけを変更します。'}${e.kind==='cashLiving'?' カード請求に含む分は0円にしてください。':''}</p><div class="form-actions"><button class="btn teal" type="submit">保存</button><button class="btn alt event-delete" type="button">この予定を削除</button></div></form></details>`;
+  };
   const upcoming=heading('今後の入出金',link('bill','請求を登録'))+
    (m.reasons.length&&next.length?'<p class="explain">前提未確認の参考値です。</p>':'')+
-   (next.length?next.slice(0,4).map(event).join('')+(next.length>4?`<details class="subdetail"><summary>残りの予定（${next.length-4}件）</summary>${next.slice(4).map(event).join('')}</details>`:''):'<p class="explain">今後60日間に表示できる入出金はありません。残高の確認日と支払予定を確認してください。</p>')+
+   (next.length?next.slice(0,4).map(event).join('')+(next.length>4?`<details class="subdetail"><summary>残りの予定（${next.length-4}件）</summary>${next.slice(4).map((e,i)=>event(e,i+4)).join('')}</details>`:''):'<p class="explain">今後60日間に表示できる入出金はありません。残高の確認日と支払予定を確認してください。</p>')+
+   (example?'':`<div class="cash-mode"><div><strong>生活費の支払方法</strong><p class="explain">${s.cashLivingMode==='cardOnly'?'カード払いのみ：カード外生活費の見込は全期間0円。':'現金・口座払いも含む：カード請求に含まれない生活費だけを計上。'}</p></div><button type="button" class="desk-action" data-cash-mode>${s.cashLivingMode==='cardOnly'?'現金・口座払いも含む':'カード払いのみにする'}</button>${s.cashLivingMode==='cardOnly'?'':`<details class="subdetail"><summary>カード外生活費の金額設定</summary><form id="homeCashForm" class="event-form"><label class="field">基準月（${esc(p.asOf?.slice(0,7)||'未登録')}）の残り<input name="remaining" type="number" min="0" max="100000000" step="1" inputmode="numeric" required value="${esc(p.cashRemaining??'')}" ${CFO.validDate(p.asOf)?'':'disabled'}></label><label class="field">翌月以降の通常月額（円）<input name="monthly" type="number" min="0" max="100000000" step="1" inputmode="numeric" required value="${esc(s.cashLiving??'')}"></label><p class="explain">カード請求に入っていない分だけ入力してください。月別計画に個別の金額がある場合はその月の設定が優先されます。</p><button type="submit" class="btn teal">金額を保存</button></form></details>`}</div>`)+
    '<a class="desk-action" href="./purchase-check.html#future-section">予定支出の登録</a>';
   const goals=(data.goals||[]).filter(g=>g.type==='savings'&&+g.targetAmount>0);
   const goalBlock=goals.length?`<section class="desk-panel">${heading('貯金目標の達成度',link('goals','配分を編集'))}

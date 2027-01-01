@@ -33,6 +33,46 @@
  function home(){
   Office.home(state,now(),readFuture(),incomePanel(),!!incomeMonth);
   bindIncomePanel();
+  bindUpcoming();
+ }
+ function bindUpcoming(){
+  const current=localStorage.getItem(KEY),currentFuture=localStorage.getItem('money-life-future-v1'),future=readFuture();
+  const events=(CFO.calculate(state,now(),future).near||[]).flatMap(d=>d.events).filter(e=>e.delta!==0);
+  function persist(next,nextFuture=future){
+   try{
+    if(localStorage.getItem(KEY)!==current||localStorage.getItem('money-life-future-v1')!==currentFuture)return notice('別の画面で更新されました。再読み込みしてください');
+    if(nextFuture!==future)localStorage.setItem('money-life-future-v1',JSON.stringify(nextFuture));
+    else localStorage.setItem(KEY,JSON.stringify(next));
+   }catch{return notice('保存できませんでした。空き容量を確認してください')}
+   state=next;window.dispatchEvent(new Event('money-saved'));renderAll();notice('予定を更新しました');
+  }
+  for(const form of q('cfoHome').querySelectorAll('[data-event-edit]')){
+   const event=events[Number(form.dataset.eventEdit)];if(!event?.source)continue;
+   function write(remove){
+    const val=form.elements.amount.value;
+    if(!remove&&(!CFO.known(val)||+val>100000000))return notice('0円以上の整数を入力してください');
+    if((remove||+val===0)&&!confirm(event.label+' のこの予定を0円にして予測から除きますか？'))return;
+    try{const updated=CFO.updateUpcoming(state,future,event,remove?0:+val,remove);persist(updated.state,updated.future)}catch(e){notice(e.message)}
+   }
+   form.onsubmit=e=>{e.preventDefault();write(false)};
+   form.querySelector('.event-delete').onclick=()=>write(true);
+  }
+  const cashForm=q('homeCashForm');
+  if(cashForm)cashForm.onsubmit=e=>{
+   e.preventDefault();
+   const remain=cashForm.elements.remaining,monthly=cashForm.elements.monthly;
+   if(!CFO.known(monthly.value)||+monthly.value>100000000||(!remain.disabled&&(!CFO.known(remain.value)||+remain.value>100000000)))return notice('金額を確認してください');
+   if(!remain.disabled&&CFO.shift(p().asOf,1).slice(0,7)!==p().asOf.slice(0,7)&&+remain.value!==0)return notice('月末基準日の残りは0円にしてください');
+   const settings={...state.settings,cashLiving:+monthly.value};
+   if(!remain.disabled)settings.cfo={...p(),cashRemaining:+remain.value};
+   persist({...state,settings});
+  };
+  const toggle=q('cfoHome').querySelector('[data-cash-mode]');
+  if(toggle)toggle.onclick=()=>{
+   const cardOnly=state.settings.cashLivingMode==='cardOnly';
+   if(!confirm(cardOnly?'保存済みのカード外生活費の見込を再び計上します。金額を確認してください。':'毎月の通常生活費はカード払いのみですか？ 当月残り・翌月以降のカード外生活費見込をすべて除外します。別の予定支出や返済は残ります。'))return;
+   persist({...state,settings:{...state.settings,cashLivingMode:cardOnly?'mixed':'cardOnly'}});
+  };
  }
  function control(){
   const m=model(),pol=p(),plan=state.monthlyPlans.find(x=>x.month===dateMonth())||{},limit=plan.cardBudget??pol.cardLimit, used=m.cardKnown?Number(pol.cardUsed):null,b=balancePosition(state,now()),oldEdit=q('cardUsageEdit'),editOpen=oldEdit?oldEdit.open:!m.cardKnown;
@@ -78,7 +118,7 @@
  const strategyStatic={};
  function strategy(){
   const m=model(),pol=p(),s=state.settings,month=dateMonth(),plans=state.monthlyPlans||[],plan=plans.find(x=>x.month===month)||{},income=Number(plan.income??s.salary)||0;
-  const spending=Number(plan.cashLiving??s.cashLiving)||0,card=Number(pol.futureCard)||0,debt=Math.min(Number(s.debt)||0,Number(plan.debtPayment??s.debtPay)||0),sch=Number(plan.scholarshipPayment??s.scholarship)||0,saving=Number(plan.savingTarget??s.saving)||0;
+  const spending=CFO.cashLivingAmount(state,month),card=Number(plan.cardForecast??pol.futureCard)||0,debt=Math.min(Number(s.debt)||0,Number(plan.debtPayment??s.debtPay)||0),sch=Number(plan.scholarshipPayment??s.scholarship)||0,saving=Number(plan.savingTarget??s.saving)||0;
   const allocation=income-spending-card-debt-sch-saving,goals=state.goals||[],savingGoals=goals.filter(g=>g.type==='savings'),allocated=savingGoals.filter(g=>CFO.known(g.currentAmount)).reduce((a,g)=>a+Number(g.currentAmount),0);
   const host=q('cfoStrategy'),opened=new Set([...host.querySelectorAll('details[data-strategy-group][open]')].map(e=>e.dataset.strategyGroup));
   const group=(id,n,title,sub,body)=>'<details class="section strategy-group" data-strategy-group="'+id+'" '+(opened.has(id)?'open':'')+'><summary><span class="strategy-number">'+n+'</span><span class="strategy-label"><strong>'+esc(title)+'</strong><small>'+esc(sub)+'</small></span></summary><div class="strategy-body">'+body+'</div></details>';

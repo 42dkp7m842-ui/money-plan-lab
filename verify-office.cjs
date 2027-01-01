@@ -92,7 +92,7 @@ for(const monthly of [true,false]){
 }
 assert.ok(Office.lineChart([{cash:0,free:-10,low:-20,label:day}],{reserve:0}).includes('lowest-dot risk'));
 assert.ok(!Office.compare(standard,altered).includes('lowest-dot'));
-assert.ok(html.includes('グラフの読み方')&&html.includes('CFO 4.2（v34）')&&html.includes('CFO 4.8（v43）')&&html.includes('CFO 4.9（v44）')&&sw.includes('moneyplanlab-v44-checks'));
+assert.ok(html.includes('グラフの読み方')&&html.includes('CFO 4.2（v34）')&&html.includes('CFO 4.8（v43）')&&html.includes('CFO 4.9（v44）')&&sw.includes('moneyplanlab-v45-event-edit')&&html.includes('CFO 4.10（v45）'));
 assert.ok(cached.includes(html.match(/href="(\.\/cfo\.css[^"]+)"/)[1]));
 
 console.log('PASS: balances, legacy accounts, cards, forecasts, calendar comparisons, guide and PWA assets');
