@@ -876,3 +876,34 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid cur
 .fund-detail dl{margin:6px 0}.fund-detail dl div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:5px 0}.fund-detail dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
 #cfoHome .sample-banner .desk-action{min-height:44px;white-space:normal}
 @media(max-width:680px){#cfoHome .capital-decision{grid-template-columns:1fr;gap:10px}#cfoHome .sample-banner{display:flex;flex-wrap:wrap}#cfoHome .sample-banner>span{flex:1 1 160px}}
+
+/* First balance */
+#cfoHome .account-start{display:grid;grid-template-columns:1fr 1fr;grid-column:1/-1;overflow:hidden;border:1px solid var(--line);background:var(--paper);border-radius:18px;margin:14px 0}
+.account-intro,.account-choice{padding:clamp(22px,3.6vw,50px);min-width:0}
+.account-intro{background:linear-gradient(132deg,#0e2336 0%,#123c42 84%);color:#fbfff9;position:relative;isolation:isolate;overflow:hidden}
+.account-intro:after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 110% 110%,transparent 0 13px,#8dcbb022 14px 15px,transparent 16px 27px);mask-image:linear-gradient(115deg,transparent 45%,black)}
+.account-intro>div,.account-intro button{display:flex;gap:10px;align-items:center;color:#b5e2d5}
+.account-intro>div{font:650 12px/1.5 system-ui;letter-spacing:.12em}
+#cfoHome .account-intro h1{color:inherit;margin:24px 0 12px;font-size:clamp(24px,3vw,39px);line-height:1.5;font-weight:650;letter-spacing:-.03em}
+#cfoHome .account-intro p{color:#e0ecee;font-size:15px;line-height:1.85;max-width:33em;margin:0 0 15px}
+#cfoHome .account-intro button,#cfoHome .account-choice .account-help{min-height:46px;padding:4px 0;font-size:14px;background:none;border:0;border-bottom:1px solid;border-radius:0;letter-spacing:0;box-shadow:none;cursor:pointer}
+#cfoHome .account-choice h2{font-size:20px;margin:0 0 4px}
+.account-choice p{font-size:14px;color:var(--muted);margin:0 0 20px}
+#cfoHome .account-choice button{width:100%;display:flex;gap:14px;align-items:center;padding:18px 16px;border:1px solid var(--line);color:var(--ink);background:var(--bg);border-radius:12px;text-align:left;white-space:normal;cursor:pointer;line-height:1.5;margin-top:10px}
+#cfoHome .account-choice button:hover{border-color:var(--accent)}
+.account-choice button span:nth-child(2){flex:1}
+.account-choice b{display:block;font-size:16px}.account-choice small{display:block;margin-top:4px;color:var(--muted);font-size:14px;font-weight:400}
+.account-choice span:last-child{font-size:22px}.account-choice .desk-icon{color:var(--accent);flex:none}
+#cfoHome .account-choice .account-help{width:auto;color:var(--accent);border:0}
+#office #cfoHome .sample-banner button.sample-return{width:auto;height:auto;min-height:44px;flex-basis:auto;padding:4px 10px;line-height:1.45;font-size:14px}
+#bsForm .book-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px}
+#bsForm .book-steps button{display:flex;justify-content:center;gap:8px;align-items:center;min-width:0;font-size:15px;min-height:48px;color:var(--ink);padding:6px 2px;background:var(--paper);border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer}
+.book-steps button span{font:600 13px system-ui;color:var(--accent)}
+#bsForm :is(#cfoAsOf,#forecastInputs,#reconcileHeading){scroll-margin-top:100px}
+.split-snapshot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.split-snapshot>div{background:#247967;width:100%;border-radius:6px;height:12px;overflow:hidden;display:flex;justify-content:flex-end}
+.split-snapshot i{display:block;background:#d7b775}
+.split-snapshot span:before{display:inline-block;content:"";background:#247967;border-radius:10px;width:9px;height:9px;margin-right:6px}
+.split-snapshot span:last-child:before{background:#d7b775}
+@media(max-width:760px){#cfoHome .account-start{grid-template-columns:1fr}#cfoHome .account-intro h1{margin:14px 0 8px}#cfoHome .account-intro p{margin:0 0 6px;font-size:14px}.account-choice,.account-intro{padding:19px}#cfoHome .account-choice button{padding:13px;gap:10px}.account-choice p{margin-bottom:10px}#bsForm .book-steps button{flex-direction:column;gap:1px;min-height:56px;font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.split-snapshot i{transition:width .3s ease-out}#cfoHome .account-start,#office #balance.active .book-fields,#cfoHome .capital-decision{animation:desk-in .22s ease-out}@keyframes desk-in{from{transform:translateY(5px);opacity:.5}}}

@@ -171,7 +171,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 #office #guideLookup{display:block;margin-top:24px}#office #guideLookup input{margin-block:7px 0}#office #guide .guide-chapter[open] summary{background:var(--report-inset)}
 
 .guide-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0 12px}.guide-entry .btn{white-space:nowrap}.guide-entry span{font-size:12px;color:var(--muted)}#guide .guide-intro{font-size:14px;line-height:1.8;color:var(--muted)}#guide .guide-chapter{padding:0;overflow:hidden}#guide summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px;min-height:58px;font-weight:750;font-size:15px;list-style:none;color:var(--ink)}#guide summary::-webkit-details-marker{display:none}#guide summary:after{content:'+';margin-left:auto;color:var(--accent);font-size:20px;font-weight:400}#guide details[open]>summary:after{content:'−'}#guide .guide-num{color:var(--accent);font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.08em}#guide .guide-body{border-top:1px solid var(--line);padding:16px;font-size:14px;line-height:1.8}#guide .guide-body h3{margin:18px 0 8px;font-size:15px}#guide .guide-body h3:first-child{margin-top:0}#guide p{margin:8px 0 12px}#guide dl{margin:0 0 12px}#guide dt{font-weight:750;margin:12px 0 3px;color:var(--ink)}#guide dd{margin:0 0 10px;color:var(--muted)}#guide ol{padding-left:1.5em;margin:0 0 12px}#guide li{padding:4px 0}#guide .guide-note{border-left:3px solid var(--accent);background:var(--bg);padding:12px;margin:14px 0;color:var(--ink);border-radius:0 8px 8px 0}#guide .form-actions{margin:14px 0 6px}#guide .btn{font-size:12px}html[data-palette=dark] #guide .guide-chapter{background:var(--paper);color:var(--ink)}html[data-palette=dark] #guide .guide-note{background:var(--dark-inset)}@media(min-width:900px){#guide{max-width:850px}}
-</style><link rel="stylesheet" href="./cfo.css?v=4.2.0"></head>
+</style><link rel="stylesheet" href="./cfo.css?v=4.8.0"></head>
 <body><div class="app" id="office">
 <header class="hero"><div><div class="hero-title">Money Plan Lab</div><div class="hero-subtitle">PRIVATE FINANCIAL OFFICE</div></div><div class="cfo-header-actions">
 <button type="button" data-go="guide" data-symbol="book">ガイド</button>
@@ -228,7 +228,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 </section>
 <section id="balance" class="view" aria-labelledby="balanceTitle">
 <div class="desk-title"><div><h1 id="balanceTitle">残高管理</h1><p>通帳や銀行アプリに表示された残高を入力します。</p></div><button type="button" class="desk-action" data-jump="howBalance">入力例を見る</button></div>
-<form id="bsForm" novalidate><ol class="balance-flow" aria-label="残高更新の手順"><li>残高を入力</li><li>入力内容を確認</li><li>資金予測を更新</li></ol>
+<form id="bsForm" novalidate><nav class="book-steps" aria-label="残高更新の手順"><button type="button" data-step-to="cfoAsOf"><span>01</span>残高入力</button><button type="button" data-step-to="reconcileHeading"><span>02</span>内訳確認</button><button type="button" data-step-to="forecastInputs"><span>03</span>資金予測</button></nav>
 <div id="howBalance" hidden class="desk-callout">
 <strong>入力例　生活口座 8万円・貯金口座 3万円・財布 5千円</strong>
 <p>「口座ごと」なら3行に分け、3万円の行を「貯金口座」にします。「合計だけ」なら現預金は115,000円、うち貯金は30,000円です。どちらも生活資金は85,000円です。</p>
@@ -254,7 +254,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 <label class="field"><span id="savingsPrompt">うち貯金（円）</span><input id="bsSavings" type="number" min="0" step="1" required inputmode="numeric" placeholder="例　30000"></label>
 <p class="explain" id="savingNote"></p>
 </div>
-<p class="desk-subtotal" id="cashSubtotal"></p>
+<p class="desk-subtotal" id="cashSubtotal"></p><div id="cashChart"></div>
 </section>
 <section class="desk-panel">
 <div class="desk-heading"><h2>借入・カード（負債）</h2></div>
@@ -271,7 +271,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 </section>
 </div>
 <aside class="desk-panel reconcile">
-<div class="desk-heading"><h2>入力内容の確認</h2><span class="meta" id="draftStatus"></span></div>
+<div class="desk-heading"><h2 id="reconcileHeading" tabindex="-1">入力内容の確認</h2><span class="meta" id="draftStatus"></span></div>
 <div id="reconcileBody" aria-live="polite"></div>
 <div id="balanceError" role="alert" tabindex="-1" hidden></div>
 <button class="btn teal wide" type="button" id="prepareForecast">資金予測の確認へ</button>
@@ -279,7 +279,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 <p class="explain">残高だけ保存すると、変更した内容を確認するまで追加支出余力は未確認になります。</p>
 </aside>
 </div>
-<details class="desk-panel plan-form" id="forecastInputs">
+<details class="desk-panel plan-form" id="forecastInputs" tabindex="-1">
 <summary>資金予測の確認</summary>
 <div id="policyIntro"></div>
 <p class="desk-tip">確認日の翌日から月末までの残りを入力します。すでに支払った分や取り分けた分は除きます。</p>
@@ -389,7 +389,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 <button class="back-link" type="button" data-go="dashboard">‹ ホームに戻る</button>
 <div class="cfo-kicker">PRIVATE FINANCIAL OFFICE / USER GUIDE</div>
 <h1 id="guideTitle" class="cfo-title">使い方・仕様書</h1>
-<p class="guide-intro">CFO 4.7　｜　2027年1月1日改訂</p><p>追加支出余力の「計算の内訳」で、最低自由残高と予備資金を照合できます。表示例から「自分の残高を入力」で残高管理に進みます。</p><p>残高管理に入力・確認・資金予測更新の手順を表示し、資産と負債の入力先を明確に区別しました。既存の計算・入力値は変更していません。</p><p>60日間の追加支出余力を判断カードとして独立表示し、未算定の場合は資金予測の確認へ案内します。</p><p>端末幅に応じて財務概況の金額・説明、確認項目と操作ボタンを折り返します。金額・計算内容は変更していません。</p><p>財務概況の上部で確認待ちの項目数と次の入力先を表示します。残高・請求・利用額などの確認を順番に進められます。既存の残高・予測・同期は変更しません。</p>
+<p class="guide-intro">CFO 4.8　｜　2027年1月1日改訂</p><p>初回は「合計だけ入力」か「口座・財布ごとに入力」を選びます。表示例は「架空のデータで画面を見る」で開きます。残高入力中の帯グラフは生活資金と貯金の内訳です。生活資金は引落前の金額です。「内訳確認」「資金予測」では保存せずに入力内容を確認できます。</p><p>追加支出余力の「計算の内訳」で、最低自由残高と予備資金を照合できます。表示例から「自分の残高を入力」で残高管理に進みます。</p><p>残高管理に入力・確認・資金予測更新の手順を表示し、資産と負債の入力先を明確に区別しました。既存の計算・入力値は変更していません。</p><p>60日間の追加支出余力を判断カードとして独立表示し、未算定の場合は資金予測の確認へ案内します。</p><p>端末幅に応じて財務概況の金額・説明、確認項目と操作ボタンを折り返します。金額・計算内容は変更していません。</p><p>財務概況の上部で確認待ちの項目数と次の入力先を表示します。残高・請求・利用額などの確認を順番に進められます。既存の残高・予測・同期は変更しません。</p>
 <div class="desk-panel" id="guideProgress"></div>
 <div class="desk-panel"><h2>目的から開く</h2><div class="form-actions"><button type="button" class="btn alt" data-jump="income">給与を登録</button><button type="button" class="btn alt" data-jump="usage">カード利用額を更新</button><button type="button" class="btn alt" data-jump="purchase">買い物前の試算</button><button type="button" class="btn alt" data-jump="goals">貯金を目的別に分ける</button><button type="button" class="btn alt" data-jump="scenario">支出が増えたら</button><button type="button" class="btn alt" data-jump="zaim">Zaim取込</button><button type="button" class="btn alt" data-jump="history">残高履歴を残す</button><button type="button" class="btn alt" data-jump="backup">バックアップ</button></div></div>
 <label class="field" id="guideLookup">使い方を検索<input type="search" id="guideSearch" placeholder="例　貯金口座、引落、奨学金" autocomplete="off"></label>
@@ -447,7 +447,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 <h3>両方にデータがあるとき</h3><p>別々の変更を検出すると自動同期を停止します。端末とクラウドの件数を確認し、残す側を選んでください。選んだ側の全データで置き換えるため自動合算はしません。選択で上書きした直前の1件は「同期の範囲と復元」からJSONを保存できます。復元は「バックアップ・復元」を使います。</p>
 <p>権限エラーは管理者がFirestoreで本人専用の money を許可した後に再確認してください。「同期を停止・ログアウト」でその端末の同期を止めます。クラウドと端末のデータは残ります。</p></div></details>
 <details class="section guide-chapter" id="releases"><summary>更新履歴</summary><div class="guide-body">
-<p><strong>2027年1月1日 / CFO 4.7（v42）</strong></p><p>資金判断の内訳と表示例からの入力導線を追加。再読み込みで反映。移行は不要です。</p><p><strong>2027年1月1日 / CFO 4.6（v41）</strong></p><p>残高管理の更新手順と資産・負債の入力区分を明確化しました。再読み込みで反映され、データの移行は不要です。</p>
+<p><strong>2027年1月1日 / CFO 4.8（v43）</strong></p><p>初回の入力方法の選択、表示例の切り替え、残高の内訳表示を追加。再読み込みで更新。移行不要です。</p><p><strong>2027年1月1日 / CFO 4.7（v42）</strong></p><p>資金判断の内訳と表示例からの入力導線を追加。再読み込みで反映。移行は不要です。</p><p><strong>2027年1月1日 / CFO 4.6（v41）</strong></p><p>残高管理の更新手順と資産・負債の入力区分を明確化しました。再読み込みで反映され、データの移行は不要です。</p>
 <p><strong>2026年12月30日 / CFO 4.2（v34）</strong></p><p>本人限定のクラウド同期と端末間の競合確認を追加しました。利用する場合は「設定 → クラウド同期」で入力済みの端末から接続してください。端末のみで使う場合は操作不要です。</p>
 <p><strong>2026年12月30日 / CFO 4.1（v33）</strong></p>
 <p>ホームを12か月の見通しから開くように変更。資金繰り・純資産・資金見通し・シナリオ比較を滑らかな曲線で表示し、円グラフや棒グラフの配色と余白を整えました。ホームとシナリオ比較は矢印で選択時点を動かせます。スマホでは先頭に戻るボタンを下部メニューに移しました。</p>
@@ -468,7 +468,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 </div>
 <p class="dashboard-note" style="margin-top:18px">データは引き続きこの端末に保存されます。大切な変更の前には「設定・バックアップ」でJSONを保存してください。</p>
 </section>
-</main><footer class="footer">Money Plan Lab 4.7 · Private Financial Office</footer></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main><footer class="footer">Money Plan Lab 4.8 · Private Financial Office</footer></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./cfo-engine.js"></script><script src="./forecast.js"></script><script src="./financial-viz.js?v=4.1.0"></script><script src="./position.js"></script>
 <script>
 'use strict';
@@ -708,5 +708,5 @@ function paint(value){el.dataset.palette=value;document.querySelectorAll('button
 paint(localStorage.getItem(key)||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 document.addEventListener('click',e=>{if(!e.target.closest('button[data-palette]'))return;const value=el.dataset.palette==='dark'?'light':'dark';localStorage.setItem(key,value);paint(value)});
 })();
-</script><script src="./balance-book.js?v=4.2.0"></script><script src="./office.js?v=4.2.0"></script><script src="./cfo-ui.js?v=4.2.0"></script><script src="./career-bridge.js?v=2"></script><script defer src="return-nav.js?v=4.1.0"></script>
+</script><script src="./balance-book.js?v=4.8.0"></script><script src="./office.js?v=4.8.0"></script><script src="./cfo-ui.js?v=4.2.0"></script><script src="./career-bridge.js?v=2"></script><script defer src="return-nav.js?v=4.1.0"></script>
 <script defer src="./money-cloud.js?v=4.2.0"></script></body></html>

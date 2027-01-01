@@ -92,7 +92,16 @@ for(const monthly of [true,false]){
 }
 assert.ok(Office.lineChart([{cash:0,free:-10,low:-20,label:day}],{reserve:0}).includes('lowest-dot risk'));
 assert.ok(!Office.compare(standard,altered).includes('lowest-dot'));
-assert.ok(html.includes('グラフの読み方')&&html.includes('CFO 4.2（v34）')&&sw.includes('moneyplanlab-v34'));
+assert.ok(html.includes('グラフの読み方')&&html.includes('CFO 4.2（v34）')&&html.includes('CFO 4.8（v43）')&&sw.includes('moneyplanlab-v43-entry'));
 assert.ok(cached.includes(html.match(/href="(\.\/cfo\.css[^"]+)"/)[1]));
 
 console.log('PASS: balances, legacy accounts, cards, forecasts, calendar comparisons, guide and PWA assets');
+
+const intro=Office.introduction();
+for(const action of ['startCash','startAccounts','seeSample'])assert.ok(intro.includes('data-jump="'+action+'"'));
+assert.ok(!intro.includes('¥'));
+assert.equal(Book.splitGraphic(0,0),'');
+assert.equal(Book.splitGraphic(100,130),'');
+assert.match(Book.splitGraphic(100000,25000),/width:25%/);
+assert.match(Book.splitGraphic(100000,25000),/75000円/);
+console.log('First entry and allocation checks passed');

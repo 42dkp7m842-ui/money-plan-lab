@@ -99,6 +99,18 @@ const BalanceBook=(()=>{
   q('byTotal').querySelectorAll('input,select').forEach(n=>n.disabled=mode!=='cash');
   q('byAccounts').querySelectorAll('input,select').forEach(n=>n.disabled=mode!=='accounts');
  }
+ function begin(next){
+  if(changed||!['cash','accounts'].includes(next))return;
+  showMode(next);update();
+  const target=next==='cash'?q('bsCash'):q('bsAccountInputs').querySelector('input');
+  target?.focus({preventScroll:true});
+ }
+ function splitGraphic(total,saved){
+  if(!Number.isFinite(total)||!Number.isFinite(saved)||total<=0||saved<0||saved>total)return '';
+  const share=saved/total*100;
+  const percent=new Intl.NumberFormat('ja-JP',{maximumFractionDigits:1}).format(share);
+  return `<div class="split-snapshot"><div aria-hidden="true"><i style="width:${share}%"></i></div><span>生活資金　${yenSigned(total-saved)}</span><span>貯金　${yenSigned(saved)}（${percent}%）</span></div>`;
+ }
  function guideText(){
   const incl=q('savingSource').value==='included';
   q('cashPrompt').textContent=incl?'現金・全預金の合計（貯金込み・円）':'生活口座・財布の合計（貯金を除く・円）';
@@ -115,11 +127,12 @@ const BalanceBook=(()=>{
   try{next=withBook(state,edit,q('cfoAsOf').value,day())}
   catch(e){
    host.innerHTML='<p class="explain">入力した現預金の合計と、貯金を除いた生活資金がここに表示されます。</p>';
-   subtotal.textContent=changed?e.message:'口座名と金額を入力すると合計が表示されます。';subtotal.classList.toggle('desk-warn',changed);return
+   q('cashChart').replaceChildren();subtotal.textContent=changed?e.message:mode==='cash'?'合計金額を入力すると内訳が表示されます。':'口座名と金額を入力すると合計が表示されます。';subtotal.classList.toggle('desk-warn',changed);return
   }
   subtotal.classList.remove('desk-warn');
   const b=balancePosition(next,day()),s=next.settings,total=b.cash+b.savings;
   subtotal.textContent='現預金合計 '+yenSigned(total)+'　うち貯金 '+yen(s.savingsBalance);
+  q('cashChart').innerHTML=splitGraphic(total,s.savingsBalance);
   const allocations=(state.goals||[]).filter(g=>g.type==='savings').reduce((sum,g)=>sum+CFO.num(g.currentAmount),0);
   host.innerHTML=`<div class="book-key">生活資金<strong>${yenSigned(total-s.savingsBalance)}</strong></div>
    <p class="explain">現預金から貯金を除いた額。今後の引落・予備資金の控除前です。</p>
@@ -213,6 +226,13 @@ const BalanceBook=(()=>{
  }
  function init(){
   const f=q('bsForm');
+  for(const b of f.querySelectorAll('[data-step-to]'))b.onclick=()=>{
+   const id=b.dataset.stepTo;
+   if(id!=='cfoAsOf'&&!validBook())return;
+   if(id==='forecastInputs')q(id).open=true;
+   const dest=q(id);
+   dest.focus({preventScroll:true});dest.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  };
   f.addEventListener('input',e=>{
    if(e.target.id==='cfoConfirm')return;
    if(e.target.closest('#forecastInputs'))policyDirty=true;
@@ -250,6 +270,6 @@ const BalanceBook=(()=>{
   if(!confirm('残高の入力内容はまだ保存されていません。変更を破棄して移動しますか？'))return false;
   reset();return true;
  }
- return {init,reset,leave,dirty:()=>changed,withBook,tally,accountsDraft};
+ return {init,begin,splitGraphic,reset,leave,dirty:()=>changed,withBook,tally,accountsDraft};
 })();
 if(typeof module==='object'&&module.exports)module.exports=BalanceBook;

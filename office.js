@@ -30,7 +30,24 @@ const Office=(()=>{
  const diff=n=>(n>0?'+':'')+yenText(n);
  const link=(dest,text,ico='',classes='')=>`<button type="button" class="desk-action ${classes}" data-jump="${dest}">${ico?icon(ico):''}${text}</button>`;
  const heading=(title,side='')=>`<div class="desk-heading"><h2>${title}</h2>${side}</div>`;
- let period=12,demoHidden=false;
+ let period=12,sampleOpen=false;
+ function introduction(){
+  return `<section class="account-start" aria-labelledby="account-title">
+    <div class="account-intro">
+     <div>${icon('bank')} MONEY PLAN LAB</div>
+     <h1 id="account-title">生活に使うお金と、<br>残しておく貯金。</h1>
+     <p>まずは銀行と財布の残高を分けて整理します。次に引き落としや予備資金を確認すると、今後60日の支出余力がわかります。</p>
+     <button type="button" data-jump="seeSample">${icon('chart')} 架空のデータで画面を見る</button>
+    </div>
+    <div class="account-choice">
+      <h2>残高の入力方法を選ぶ</h2>
+      <p>どちらも保存前に内訳を確認できます。</p>
+      <button type="button" data-jump="startCash">${icon('wallet')}<span><b>合計だけ入力</b><small>合計額と、そのうち貯金に回す額がわかる方に</small></span><span aria-hidden="true">›</span></button>
+      <button type="button" data-jump="startAccounts">${icon('bank')}<span><b>口座・財布ごとに入力</b><small>生活口座と貯金口座が分かれている方に</small></span><span aria-hidden="true">›</span></button>
+      <button class="account-help" type="button" data-jump="guide">${icon('book')} はじめての方へ</button>
+    </div>
+   </section>`
+ }
  function sample(today){
   // Isolated illustration only. Never passed to a form, localStorage or an export.
   const x={settings:{cash:582000,savingsBalance:332000,salary:304000,salaryDay:24,debt:169000,
@@ -73,7 +90,16 @@ const Office=(()=>{
  }
  function jump(dest){
   if(dest==='howBalance'){const el=q(dest);el.hidden=!el.hidden;if(!el.hidden)el.scrollIntoView({block:'nearest'});return}
-  if(dest==='endSample'){demoHidden=true;renderAll();return}
+  if(dest==='seeSample'||dest==='endSample'){
+   sampleOpen=dest==='seeSample';renderAll();
+   const focus=q('cfoHome').querySelector('h1');
+   if(focus){focus.tabIndex=-1;focus.focus({preventScroll:true})}
+   return
+  }
+  if(dest==='startCash'||dest==='startAccounts'){
+   if(goto('balance'))BalanceBook.begin(dest==='startCash'?'cash':'accounts');
+   return
+  }
   if(dest==='income'){if(!q('simpleIncome').hidden){if(goto('dashboard'))q('simpleIncome').scrollIntoView({block:'start'});return}document.querySelector('[data-simple-go="income"]')?.click();return}
   const targets={
    budget:['settings','#settingsForm'],forecast:['balance','#forecastInputs'],bill:['cards','#cardForm'],usage:['cards','#cardUsageEdit'],
@@ -254,7 +280,11 @@ const Office=(()=>{
  }
  function home(data,today,future,income,showIncome){
   let example=false;
-  try{example=!demoHidden&&!showIncome&&!localStorage.getItem(KEY)&&!future.length&&!hasBook(data)&&!data.cards.length&&!data.transactions?.length&&!data.goals?.length&&!data.monthlyPlans?.length&&!data.settings.salary}catch{}
+  try{example=!showIncome&&!localStorage.getItem(KEY)&&!future.length&&!hasBook(data)&&!data.cards.length&&!data.transactions?.length&&!data.goals?.length&&!data.monthlyPlans?.length&&!data.settings.salary}catch{}
+  if(example&&!sampleOpen){
+   q('cfoHome').innerHTML=introduction()+'<div id="simpleIncome" hidden>'+income+'</div>';
+   return
+  }
   if(example){const preview=sample(today);data=preview.x;future=preview.future}
   const s=data.settings,p=s.cfo||{},b=balancePosition(data,today),m=CFO.calculate(data,today,future);
   const ready=hasBook(data),asOf=b.bs.asOf||p.asOf||b.bs.reviewedOn;
@@ -262,7 +292,7 @@ const Office=(()=>{
   const start=`<div class="desk-title"><div class="desk-name"><h1>財務概況</h1><span>${esc(readableDate)}${!example&&asOf&&asOf!==today?`　残高確認 ${esc(asOf.replaceAll("-","/"))}`:""}</span></div>
    <div class="desk-tools"><button type="button" class="desk-action" data-simple-go="income">${icon('money')}給与を登録</button>${link('balance','残高を更新','pen','solid')}</div></div>`;
   const tasks=taskList(data,m,today),task=tasks.find(t=>!t[3]);
-  const guide=example?`<div class="sample-banner">${icon('info')}<span><b>表示例</b>　架空のデータです。<span class="sample-extra">登録後に切り替わります。</span></span>${link('balance','自分の残高を入力') }${link('endSample','','close','close-sample')}</div>`:
+  const guide=example?`<div class="sample-banner">${icon('info')}<span><b>表示例</b>　架空のデータです。<span class="sample-extra">登録後に切り替わります。</span></span>${link('balance','自分の残高を入力') }${link('endSample','入力方法に戻る','close','close-sample sample-return')}</div>`:
    task?`<div class="sample-banner">${icon('info')}<span><b>確認する項目 ${tasks.filter(t=>!t[3]).length}件</b>　${esc(task[2])}</span>${link(task[0],task[1])}</div>`:'';
   const metric=(title,val,sub,dest)=>`<button class="key-cell" type="button" data-jump="${dest}"><span>${title}</span><strong>${val}</strong><small>${esc(sub)}</small></button>`;
   const lowPoint=m.available!=null&&m.lowest&&Number.isFinite(m.lowest.low)&&Number.isFinite(m.reserve)?m.lowest:null;
@@ -296,7 +326,7 @@ const Office=(()=>{
   incomeBtn.setAttribute('aria-expanded',String(showIncome));
   incomeBtn.setAttribute('aria-controls','simpleIncome');
   if(showIncome)incomeBtn.innerHTML=icon('close')+'入力を閉じる';
-  const close=document.querySelector('.close-sample');if(close)close.setAttribute('aria-label','表示例を閉じる');
+  const close=document.querySelector('.close-sample');if(close)close.setAttribute('aria-label','表示例を閉じて入力方法に戻る');
   forecastPanel(m,b,q('forecastDesk'));
  }
  if(typeof document!=='undefined'){
@@ -312,7 +342,7 @@ const Office=(()=>{
    if(ix>=0&&ix<=+input.max&&ix!==+input.value)paintTrace(input,ix);
   });
  }
- return {init,home,icon,compare,guide,distribution,lineChart,sample,taskList};
+ return {init,home,introduction,icon,compare,guide,distribution,lineChart,sample,taskList};
 })();
 if(typeof window!=='undefined')window.Office=Office;
 if(typeof module==='object'&&module.exports)module.exports=Office;
