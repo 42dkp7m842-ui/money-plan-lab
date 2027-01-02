@@ -347,8 +347,8 @@ const Office=(()=>{
   const source=example?'架空の入力例・端末には保存されません':asOf?'残高の確認日 '+asOf.replaceAll('-','/')+'　手入力':'残高の確認日が未登録です';
   q('cfoHome').innerHTML=`${start}${guide}<div id="simpleIncome" ${showIncome?'':'hidden'}>${income}</div>${summary}
    <div class="desk-grid">
-   <section class="desk-panel trace-panel" id="forecastDesk"></section>${distribution(b,s)}
-   <section class="desk-panel">${upcoming}</section><section class="desk-panel">${notes(data,m,b,today,example)}</section>
+   <section class="desk-panel trace-panel" id="forecastDesk"></section><section class="desk-panel">${upcoming}</section>${distribution(b,s)}
+   <section class="desk-panel">${notes(data,m,b,today,example)}</section>
    </div>${bridge}${goalBlock}${rec}<div class="desk-data">${esc(source)}　${link('guide','金額の読み方','book')}</div>`;
   const incomeBtn=q('cfoHome').querySelector('[data-simple-go="income"]');
   incomeBtn.setAttribute('aria-expanded',String(showIncome));

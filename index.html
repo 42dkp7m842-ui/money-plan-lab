@@ -171,7 +171,19 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 #office #guideLookup{display:block;margin-top:24px}#office #guideLookup input{margin-block:7px 0}#office #guide .guide-chapter[open] summary{background:var(--report-inset)}
 
 .guide-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0 12px}.guide-entry .btn{white-space:nowrap}.guide-entry span{font-size:12px;color:var(--muted)}#guide .guide-intro{font-size:14px;line-height:1.8;color:var(--muted)}#guide .guide-chapter{padding:0;overflow:hidden}#guide summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px;min-height:58px;font-weight:750;font-size:15px;list-style:none;color:var(--ink)}#guide summary::-webkit-details-marker{display:none}#guide summary:after{content:'+';margin-left:auto;color:var(--accent);font-size:20px;font-weight:400}#guide details[open]>summary:after{content:'−'}#guide .guide-num{color:var(--accent);font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.08em}#guide .guide-body{border-top:1px solid var(--line);padding:16px;font-size:14px;line-height:1.8}#guide .guide-body h3{margin:18px 0 8px;font-size:15px}#guide .guide-body h3:first-child{margin-top:0}#guide p{margin:8px 0 12px}#guide dl{margin:0 0 12px}#guide dt{font-weight:750;margin:12px 0 3px;color:var(--ink)}#guide dd{margin:0 0 10px;color:var(--muted)}#guide ol{padding-left:1.5em;margin:0 0 12px}#guide li{padding:4px 0}#guide .guide-note{border-left:3px solid var(--accent);background:var(--bg);padding:12px;margin:14px 0;color:var(--ink);border-radius:0 8px 8px 0}#guide .form-actions{margin:14px 0 6px}#guide .btn{font-size:12px}html[data-palette=dark] #guide .guide-chapter{background:var(--paper);color:var(--ink)}html[data-palette=dark] #guide .guide-note{background:var(--dark-inset)}@media(min-width:900px){#guide{max-width:850px}}
-</style><link rel="stylesheet" href="./cfo.css?v=4.10.0"></head>
+</style><link rel="stylesheet" href="./cfo.css?v=4.10.0"><style id="home-layout">
+#dashboard.active #forecastDesk{scroll-margin-block-start:92px}
+
+#cfoHome .decision-amount{font-size:clamp(30px,7vw,50px);font-weight:600;line-height:1.23;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#cfoHome .capital-decision{border-radius:18px;padding:clamp(16px,4vw,28px);box-shadow:0 8px 28px #102f440d}
+#cfoHome .key-strip{gap:8px}#cfoHome .key-cell{font-variant-numeric:tabular-nums}
+#cfoHome .desk-panel{border-radius:14px;box-shadow:none}
+#cfoHome .desk-title h1{letter-spacing:.035em;font-size:clamp(22px,4vw,30px)}
+#cfoHome .money-event{min-height:50px;font-variant-numeric:tabular-nums}
+#cfoHome .event-editor summary{min-height:48px}
+@media(max-width:600px){#cfoHome .desk-grid{gap:12px}#cfoHome .desk-title{margin-bottom:12px}}
+</style>
+</head>
 <body><div class="app" id="office">
 <header class="hero"><div><div class="hero-title">Money Plan Lab</div><div class="hero-subtitle">PRIVATE FINANCIAL OFFICE</div></div><div class="cfo-header-actions">
 <button type="button" data-go="guide" data-symbol="book">ガイド</button>
@@ -389,7 +401,7 @@ html[data-palette=dark] #categoryBars .barrow>span:first-child{white-space:norma
 <button class="back-link" type="button" data-go="dashboard">‹ ホームに戻る</button>
 <div class="cfo-kicker">PRIVATE FINANCIAL OFFICE / USER GUIDE</div>
 <h1 id="guideTitle" class="cfo-title">使い方・仕様書</h1>
-<p class="guide-intro">CFO 4.11　｜　2027年1月2日改訂</p><p>「今日の手順」で目的を選び、各項目から作業画面を開きます。左の丸で完了・取消。手順の目安時間は設定値です。通常の記録とは別に、端末日付で直近7日分のチェックと選択・表示設定を同じブラウザに保存します。各日で多く進んだ方をグラフに表示。通常の同期やバックアップの対象外です。「記録の仕組み・バックアップ」から手順の記録だけを書き出せます。同じアプリで読み込み、統合すると表示設定を復元してチェックは両方を残します。オンラインで再読み込みしてください。</p><p><b>CFO 4.10　2027年1月2日</b></p><p>「今月の確認」を開くと、給与・残高・カード・資金予測の4項目の状態がわかります。未算定の理由を押すと、対応する入力欄を開きます。保存するまで入力内容は反映されません。表示例の閲覧中はガイドで自分の登録状況を確認できます。</p><p>初回は「合計だけ入力」か「口座・財布ごとに入力」を選びます。表示例は「架空のデータで画面を見る」で開きます。残高入力中の帯グラフは生活資金と貯金の内訳です。生活資金は引落前の金額です。「内訳確認」「資金予測」では保存せずに入力内容を確認できます。</p><p>追加支出余力の「計算の内訳」で、最低自由残高と予備資金を照合できます。表示例から「自分の残高を入力」で残高管理に進みます。</p><p>残高管理に入力・確認・資金予測更新の手順を表示し、資産と負債の入力先を明確に区別しました。既存の計算・入力値は変更していません。</p><p>60日間の追加支出余力を判断カードとして独立表示し、未算定の場合は資金予測の確認へ案内します。</p><p>端末幅に応じて財務概況の金額・説明、確認項目と操作ボタンを折り返します。金額・計算内容は変更していません。</p><p>財務概況の上部で確認待ちの項目数と次の入力先を表示します。残高・請求・利用額などの確認を順番に進められます。既存の残高・予測・同期は変更しません。</p>
+<p class="guide-intro">CFO 4.12　｜　2027年1月2日改訂</p><p>上部の手順と進捗を1行にまとめました。左の進捗を押して手順を開きます。右の移動ボタンは対象があるときに表示します。「資金繰り」で推移グラフへ移動します。今後の入出金をグラフの次に配置しました。金額の計算は従来通りです。オンラインで再読み込みしてください。</p><p class="guide-intro">CFO 4.11　｜　2027年1月2日改訂</p><p>「今日の手順」で目的を選び、各項目から作業画面を開きます。左の丸で完了・取消。手順の目安時間は設定値です。通常の記録とは別に、端末日付で直近7日分のチェックと選択・表示設定を同じブラウザに保存します。各日で多く進んだ方をグラフに表示。通常の同期やバックアップの対象外です。「記録の仕組み・バックアップ」から手順の記録だけを書き出せます。同じアプリで読み込み、統合すると表示設定を復元してチェックは両方を残します。オンラインで再読み込みしてください。</p><p><b>CFO 4.10　2027年1月2日</b></p><p>「今月の確認」を開くと、給与・残高・カード・資金予測の4項目の状態がわかります。未算定の理由を押すと、対応する入力欄を開きます。保存するまで入力内容は反映されません。表示例の閲覧中はガイドで自分の登録状況を確認できます。</p><p>初回は「合計だけ入力」か「口座・財布ごとに入力」を選びます。表示例は「架空のデータで画面を見る」で開きます。残高入力中の帯グラフは生活資金と貯金の内訳です。生活資金は引落前の金額です。「内訳確認」「資金予測」では保存せずに入力内容を確認できます。</p><p>追加支出余力の「計算の内訳」で、最低自由残高と予備資金を照合できます。表示例から「自分の残高を入力」で残高管理に進みます。</p><p>残高管理に入力・確認・資金予測更新の手順を表示し、資産と負債の入力先を明確に区別しました。既存の計算・入力値は変更していません。</p><p>60日間の追加支出余力を判断カードとして独立表示し、未算定の場合は資金予測の確認へ案内します。</p><p>端末幅に応じて財務概況の金額・説明、確認項目と操作ボタンを折り返します。金額・計算内容は変更していません。</p><p>財務概況の上部で確認待ちの項目数と次の入力先を表示します。残高・請求・利用額などの確認を順番に進められます。既存の残高・予測・同期は変更しません。</p>
 <div class="desk-panel" id="guideProgress"></div>
 <div class="desk-panel"><h2>目的から開く</h2><div class="form-actions"><button type="button" class="btn alt" data-jump="income">給与を登録</button><button type="button" class="btn alt" data-jump="usage">カード利用額を更新</button><button type="button" class="btn alt" data-jump="purchase">買い物前の試算</button><button type="button" class="btn alt" data-jump="goals">貯金を目的別に分ける</button><button type="button" class="btn alt" data-jump="scenario">支出が増えたら</button><button type="button" class="btn alt" data-jump="zaim">Zaim取込</button><button type="button" class="btn alt" data-jump="history">残高履歴を残す</button><button type="button" class="btn alt" data-jump="backup">バックアップ</button></div></div>
 <label class="field" id="guideLookup">使い方を検索<input type="search" id="guideSearch" placeholder="例　貯金口座、引落、奨学金" autocomplete="off"></label>
@@ -708,6 +720,6 @@ function paint(value){el.dataset.palette=value;document.querySelectorAll('button
 paint(localStorage.getItem(key)||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 document.addEventListener('click',e=>{if(!e.target.closest('button[data-palette]'))return;const value=el.dataset.palette==='dark'?'light':'dark';localStorage.setItem(key,value);paint(value)});
 })();
-</script><script src="./balance-book.js?v=4.10.0"></script><script src="./office.js?v=4.10.0"></script><script src="./cfo-ui.js?v=4.10.0"></script><script src="./career-bridge.js?v=2"></script><script defer src="return-nav.js?v=4.1.0"></script>
-<script defer src="./money-cloud.js?v=4.2.0"></script><script defer src="./daily-steps.js?v=1"></script>
+</script><script src="./balance-book.js?v=4.10.0"></script><script src="./office.js?v=4.12.0"></script><script src="./cfo-ui.js?v=4.10.0"></script><script src="./career-bridge.js?v=2"></script><script defer src="return-nav.js?v=4.1.0"></script>
+<script defer src="./money-cloud.js?v=4.2.0"></script><script defer src="./daily-steps.js?v=2"></script>
 </body></html>
